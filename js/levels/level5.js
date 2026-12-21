@@ -13,6 +13,8 @@ GB.defineLevel({
   oneway: [{ x: 51, y: 9, w: 3 }, { x: 70, y: 9, w: 3 }],
   // Il muro infinito compare nella terza fase del boss
   infinite: [{ x: 61, y: 8 }],
+  solids: [{ x: 9, y: 8, w: 5 }, { x: 26, y: 8, w: 3 }],
+  gifts: [{ x: 11, y: 8, n: 5 }, { x: 27, y: 8, n: 2 }],
   coins: [{ x: 8, n: 5 }, { x: 20, y: 9, n: 6, arc: 2 }, { x: 33, n: 5 }],
 
   boss: { x: 72, arenaStart: 46, arenaEnd: 80, cageX: 77 },

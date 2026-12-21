@@ -126,14 +126,14 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
     if (this.busy) { if (this.body.blocked.down) this.body.setVelocityX(0); return; }
 
     // cammina avanti e indietro
-    const speed = [40, 60, 70][this.phase];
+    const speed = [32, 45, 55][this.phase];
     const minX = (this.cfg.arenaStart + 3) * T, maxX = (this.cfg.arenaEnd - 5) * T;
     if (this.x < minX) this.dir = 1; else if (this.x > maxX) this.dir = -1;
     if (this.body.blocked.down) this.body.setVelocityX(this.dir * speed);
 
     if (time > this.nextAttack && !P.dead) {
       this.attack(P);
-      this.nextAttack = time + [1900, 1500, 1300][this.phase];
+      this.nextAttack = time + [2600, 2200, 2000][this.phase];
     }
   }
 
@@ -148,10 +148,10 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
       return [dx / tt, (dy - 0.5 * g * tt * tt) / tt];
     };
     if (this.phase === 0) {
-      const [vx, vy] = aim(1.0);
+      const [vx, vy] = aim(1.2);
       new GB.BossShot(s, this.x, this.y - 20, 'bottle', vx, vy);
     } else if (this.phase === 1) {
-      [-40, 0, 40].forEach((sp, i) => { const [vx, vy] = aim(0.8 + i * 0.15, sp); new GB.BossShot(s, this.x, this.y - 20, 'splash', vx, vy); });
+      [-40, 0, 40].forEach((sp, i) => { const [vx, vy] = aim(1.0 + i * 0.2, sp * 1.5); new GB.BossShot(s, this.x, this.y - 20, 'splash', vx, vy); });
       if (Math.random() < 0.5 && this.body.blocked.down) {
         this.body.setVelocityY(-330);
         s.time.delayedCall(750, () => s.cameras.main.shake(120, 0.006));

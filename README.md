@@ -35,6 +35,11 @@ e apri http://localhost:8000.
 **Sostituire uno sprite con un'immagine vera**: metti il PNG in `assets/` e aggiungi una riga a `GB.CONFIG.ASSETS.images` in `js/config/game.js`, ad esempio
 `player: { url: 'assets/player.png', frameWidth: 16, frameHeight: 24 }`. I frame devono avere lo stesso ordine e la stessa misura di quelli disegnati in `sprites.js`.
 
+## Blocchi
+- **Mattoni arancioni**: colpiti di testa da sotto si rompono e danno 1 panettone.
+- **Pacchi regalo**: a ogni testata danno un panettone (alcuni ne contengono più d'uno), poi diventano grigi.
+- **Muro viola**: contiene la palla da basket.
+
 ## Regole dei power-up
 - **Palla da basket** (muro speciale viola): 10 secondi di lanci. Se la riprendi, il timer riparte da 10.
 - **Siringa di Rizzu**: 10 secondi da gigante. Uccidi toccando e sei immune a tutto tranne che alle cadute nel vuoto. Ha la precedenza: mentre sei gigante il timer della palla va in pausa e non puoi lanciare.

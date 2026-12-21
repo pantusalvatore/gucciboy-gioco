@@ -15,7 +15,7 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     this.over = false;
     this.won = false;
     // la scena viene riusata tra un livello e l'altro: azzera tutto
-    this.boss = null; this.goalX = null; this.flag = null; this.cpSprite = null; this.infiniteBlocks = [];
+    this.boss = null; this.headHit = null; this.goalX = null; this.flag = null; this.cpSprite = null; this.infiniteBlocks = [];
     this.levelBottom = GB.CONFIG.VIEW_H + 24;
     this.physics.world.setBounds(0, -200, lv.pixelW, GB.CONFIG.VIEW_H + 400, true, true, false, false);
 
@@ -49,6 +49,8 @@ GB.GameScene = class GameScene extends Phaser.Scene {
       }
     });
     lv.specials.forEach((s) => new GB.HitBlock(this, s.x * T + 8, s.y * T + 8, 'special'));
+    lv.bricks.forEach((s) => new GB.HitBlock(this, s.x * T + 8, s.y * T + 8, 'brick'));
+    lv.gifts.forEach((s) => new GB.HitBlock(this, s.x * T + 8, s.y * T + 8, 'gift', { n: s.n }));
     lv.secrets.forEach((s) => new GB.HitBlock(this, s.x * T + 8, s.y * T + 8, 'secret', { n: s.n }));
     this.infiniteBlocks = lv.infinite.map((s) => {
       const b = new GB.HitBlock(this, s.x * T + 8, s.y * T + 8, 'infinite');
@@ -189,6 +191,7 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     dt = Math.min(dt, 50);
     const P = this.player;
     const ctrl = this.ctrl = this.readControls();
+    if (this.headHit) { if (this.headHit.active) this.headHit.hit(P); this.headHit = null; }
     P.tick(ctrl, time, dt);
     // la pentola mobile trasporta Gucciboy
     if (P.riding && !P.dead) { P.x += P.riding.body.deltaX(); }
@@ -244,8 +247,9 @@ GB.GameScene = class GameScene extends Phaser.Scene {
       this.cameras.main.shake(80, 0.004);
       return;
     }
-    const falling = P.body.velocity.y > 0;
-    const above = P.body.bottom <= e.body.top + 8;
+    // schiacciata generosa: basta arrivare dall'alto
+    const falling = P.body.velocity.y > -40;
+    const above = P.body.bottom <= e.body.top + 12;
     if (e.stompable && falling && above) {
       e.stomp();
       P.bounce(this.ctrl && this.ctrl.jump);
@@ -255,10 +259,12 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     }
   }
 
+  // Testata contro un blocco: si colpisce solo quello più vicino al centro di Gucciboy
   onBlock(P, b) {
     const fromBelow = P.body.touching.up && b.body.touching.down;
-    const giantSmash = P.isGiant && b.kind === 'special' && !b.used;
-    if (fromBelow || giantSmash) b.hit(P);
+    const giantSmash = P.isGiant && (b.kind === 'brick' || (b.kind === 'special' && !b.used));
+    if (giantSmash) { b.hit(P); return; }
+    if (fromBelow && (!this.headHit || Math.abs(b.x - P.x) < Math.abs(this.headHit.x - P.x))) this.headHit = b;
   }
 
   // Un punto è solido? (per i nemici che si girano sui bordi)
@@ -308,9 +314,9 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     }
   }
 
-  debris(x, y) {
+  debris(x, y, key) {
     [[-1, -1], [1, -1], [-1, 0], [1, 0]].forEach(([dx, dy]) => {
-      const d = this.physics.add.image(x + dx * 4, y + dy * 4, 'debris').setDepth(30);
+      const d = this.physics.add.image(x + dx * 4, y + dy * 4, key || 'debris').setDepth(30);
       d.body.setVelocity(dx * 80, -200 + dy * 60);
       this.time.delayedCall(900, () => d.destroy());
     });

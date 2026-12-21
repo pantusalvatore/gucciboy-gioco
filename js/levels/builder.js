@@ -37,9 +37,16 @@ GB.buildLevel = function (def) {
     }
   });
 
-  // Blocchi solidi sospesi: {x, y, w=1, h=1}
+  // Mattoni sospesi: {x, y, w=1, h=1}. Colpiti da sotto si rompono e danno un panettone.
+  // Con solid: true restano blocchi fissi della mappa.
+  // Pacchi regalo (gifts): {x, y, n=1} danno n panettoni, poi restano spenti.
+  const giftAt = new Set((def.gifts || []).map((g) => g.x + ',' + g.y));
+  const bricks = [];
   (def.solids || []).forEach((s) => {
-    for (let c = s.x; c < s.x + (s.w || 1); c++) for (let r = s.y; r < s.y + (s.h || 1); r++) set(c, r, GB.TILE.BRICK);
+    for (let c = s.x; c < s.x + (s.w || 1); c++) for (let r = s.y; r < s.y + (s.h || 1); r++) {
+      if (s.solid) set(c, r, GB.TILE.BRICK);
+      else if (!giftAt.has(c + ',' + r)) bricks.push({ x: c, y: r });
+    }
   });
 
   const surface = (c) => groundTop(c);
@@ -60,6 +67,8 @@ GB.buildLevel = function (def) {
     pixelW: cols * T,
     coins,
     specials: (def.specials || []).map((s) => ({ x: s.x, y: s.y })),
+    bricks,
+    gifts: (def.gifts || []).map((g) => ({ x: g.x, y: g.y, n: g.n || 1 })),
     secrets: (def.secrets || []).map((s) => ({ x: s.x, y: s.y, n: s.n || 5 })),
     infinite: (def.infinite || []).map((s) => ({ x: s.x, y: s.y })),
     oneways: (def.oneway || []).map((o) => ({ x: o.x, y: o.y, w: o.w || 3 })),

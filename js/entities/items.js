@@ -74,7 +74,7 @@ GB.BallPickup = class BallPickup extends Phaser.Physics.Arcade.Sprite {
 // Blocchi colpibili da sotto: muro speciale, segreto, muro infinito
 GB.HitBlock = class HitBlock extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, x, y, kind, data) {
-    const tex = kind === 'special' ? 'special' : kind === 'infinite' ? 'infinite' : 'secret';
+    const tex = { special: 'special', infinite: 'infinite', secret: 'secret', brick: 'brick', gift: 'gift' }[kind];
     super(scene, x, y, tex, 0);
     scene.add.existing(this);
     scene.physics.add.existing(this, true);
@@ -86,6 +86,7 @@ GB.HitBlock = class HitBlock extends Phaser.Physics.Arcade.Sprite {
     this.setDepth(5);
     if (kind === 'special') this.play('special_glow');
     if (kind === 'infinite') this.play('infinite_glow');
+    if (kind === 'gift') { this.play('gift_glow'); this.left = this.data2.n || 1; }
     if (kind === 'secret') {
       this.setAlpha(0);
       this.body.checkCollision.up = this.body.checkCollision.left = this.body.checkCollision.right = false;
@@ -101,6 +102,20 @@ GB.HitBlock = class HitBlock extends Phaser.Physics.Arcade.Sprite {
     this.scene.enemies.getChildren().forEach((e) => {
       if (e.alive && Math.abs(e.x - this.x) < 14 && Math.abs(e.body.bottom - this.body.top) < 4) e.kill(this.x);
     });
+    if (this.kind === 'brick') {
+      // il mattone si rompe e lascia un panettone
+      GB.Sound.play('break');
+      this.scene.debris(this.x, this.y, 'brickbit');
+      this.scene.popCoin(this.x, this.y - 10);
+      this.destroy();
+      return;
+    }
+    if (this.kind === 'gift') {
+      this.scene.popCoin(this.x, this.y - 10);
+      this.left--;
+      if (this.left <= 0) { this.used = true; this.anims.stop(); this.setTexture('used'); }
+      return;
+    }
     if (this.kind === 'special') {
       this.used = true;
       GB.Sound.play('break');

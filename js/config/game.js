@@ -14,14 +14,14 @@ GB.CONFIG = {
     speed: 110,          // velocità normale
     accel: 1100,
     airAccel: 800,
-    jump: 340,           // salto normale
+    jump: 400,           // salto (più alto: arriva comodo sui blocchi)
     jumpCut: 0.45,       // rilasciando SALTA presto il salto è più basso
-    stompBounce: 260,
-    coyoteMs: 100,       // si può saltare ancora per un attimo dopo il bordo
-    bufferMs: 130,       // un tocco di SALTA poco prima di atterrare vale
-    lives: 3,
+    stompBounce: 280,
+    coyoteMs: 140,       // si può saltare ancora per un attimo dopo il bordo
+    bufferMs: 170,       // un tocco di SALTA poco prima di atterrare vale
+    lives: 5,
     maxLives: 9,
-    spawnInvulnMs: 1500,
+    spawnInvulnMs: 2000,
   },
 
   POWER: {
@@ -35,7 +35,7 @@ GB.CONFIG = {
   },
 
   BOSS: {
-    hpPerPhase: 10,
+    hpPerPhase: 6,       // colpi per fase (3 fasi)
     phases: 3,
   },
 

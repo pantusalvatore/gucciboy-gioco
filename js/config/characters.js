@@ -40,11 +40,11 @@ GB.CHARACTERS = {
   },
 
   enemies: {
-    wine:   { name: 'Vino rosso', speed: 35, stompable: true, score: 1 },
-    beer:   { name: 'Birretta', speed: 30, hopEveryMs: 1400, hop: 260, stompable: true },
-    flyer:  { name: 'Cotechino volante', speed: 45, waveAmp: 18, waveHz: 0.6, stompable: true },
-    pesti:  { name: 'PESTI', speed: 88, sight: 170, stompable: true, quote: 'PESTI!' },
-    steco:  { name: 'STECOZZZZ', speed: 14, screamEveryMs: 3200, chargeMs: 900, waveSpeed: 85, waveLifeMs: 1500, scream: 'GNAAA!', stompable: true },
+    wine:   { name: 'Vino rosso', speed: 26, stompable: true, score: 1 },
+    beer:   { name: 'Birretta', speed: 24, hopEveryMs: 1800, hop: 220, stompable: true },
+    flyer:  { name: 'Cotechino volante', speed: 34, waveAmp: 12, waveHz: 0.5, stompable: true },
+    pesti:  { name: 'PESTI', speed: 68, sight: 150, stompable: true, quote: 'PESTI!' },
+    steco:  { name: 'STECOZZZZ', speed: 12, screamEveryMs: 4200, chargeMs: 1300, waveSpeed: 70, waveLifeMs: 1100, scream: 'GNAAA!', stompable: true },
   },
 
   boss: {

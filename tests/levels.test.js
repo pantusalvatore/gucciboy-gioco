@@ -44,6 +44,12 @@ for (const def of GB.LEVELS) {
     lv.enemies.forEach((e) => assert.ok(e.x >= 0 && e.x < def.width, `nemico fuori livello: ${e.t}@${e.x}`));
     lv.helpers.forEach((h) => assert.ok(lv.surface(h.x) !== null, `aiutante ${h.t} sospeso nel vuoto`));
     lv.enemies.forEach((e) => assert.ok(['wine', 'beer', 'flyer', 'pesti', 'steco'].includes(e.t), `tipo nemico sconosciuto ${e.t}`));
+    // mattoni e pacchi regalo: in aria libera e raggiungibili con una testata
+    [...lv.bricks, ...lv.gifts].forEach((b) => {
+      assert.ok(!(lv.grid[b.y] && lv.grid[b.y][b.x] >= 0), `blocco dentro un muro a ${b.x},${b.y}`);
+      const s = lv.surface(b.x);
+      if (s !== null) assert.ok(s - b.y >= 3 && s - b.y <= 5, `blocco a ${b.x},${b.y} non raggiungibile di testa`);
+    });
     // nessun nemico troppo vicino alla partenza
     lv.enemies.forEach((e) => assert.ok(Math.abs(e.x - def.start) > 8, `nemico troppo vicino alla partenza: ${e.x}`));
   });

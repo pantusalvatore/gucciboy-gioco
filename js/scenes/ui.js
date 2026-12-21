@@ -16,11 +16,11 @@ GB.UIScene = class UIScene extends Phaser.Scene {
 
     // --- HUD in alto a sinistra ---
     const panel = this.add.graphics();
-    panel.fillStyle(0x14162e, 0.55).fillRoundedRect(3, 3, 112, 20, 3);
-    this.add.image(12, 13, 'heart').setScale(1.25);
-    this.livesText = GB.text(this, 20, 9, 'x3');
-    this.add.image(54, 13, 'panettone').setScale(0.9);
-    this.coinText = GB.text(this, 62, 9, 'x000');
+    panel.fillStyle(0x14162e, 0.6).fillRoundedRect(3, 3, 150, 26, 6);
+    this.add.image(14, 16, 'heart').setScale(2);
+    this.livesText = GB.text(this, 24, 6, 'x5', { size: 2 });
+    this.add.image(76, 16, 'panettone').setScale(1.5);
+    this.coinText = GB.text(this, 86, 6, 'x000', { size: 2, color: 0xffd24a });
 
     // --- timer dei power-up ---
     this.timers = {};
@@ -143,10 +143,10 @@ GB.UIScene = class UIScene extends Phaser.Scene {
       const vis = !!v;
       tm.img.setVisible(vis); tm.t.setVisible(vis);
       if (!vis) return;
-      const y = 34 + row * 14; row++;
+      const y = 42 + row * 15; row++;
       tm.img.setY(y); tm.t.setY(y - 4);
-      tm.g.fillStyle(0x14162e, 0.6).fillRect(4, y - 6, 100, 12);
-      tm.g.fillStyle(tm.color, 0.8).fillRect(20, y + 4, Math.max(0, 80 * v.r), 2);
+      tm.g.fillStyle(0x14162e, 0.6).fillRoundedRect(4, y - 7, 130, 14, 4);
+      tm.g.fillStyle(tm.color, 0.9).fillRect(22, y + 4, Math.max(0, 106 * v.r), 2);
       tm.t.setText(GB.txt(v.label));
       if (v.r < 0.25 && !P.power.ballInfinite) tm.img.setAlpha(Math.floor(this.time.now / 150) % 2 ? 0.3 : 1); else tm.img.setAlpha(1);
     });

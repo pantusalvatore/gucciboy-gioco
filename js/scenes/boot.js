@@ -39,6 +39,7 @@ GB.BootScene = class BootScene extends Phaser.Scene {
     A('wave_pulse', 'wave', [0, 1], 12);
     A('coin_spin', 'panettone', [0, 1], 4);
     A('special_glow', 'special', [0, 1], 3);
+    A('gift_glow', 'gift', [0, 1], 2);
     A('infinite_glow', 'infinite', [0, 1], 5);
     A('beppe_cheer', 'beppe', [0, 1], 4);
     A('rizzu_flex', 'rizzu', [0, 1], 3);

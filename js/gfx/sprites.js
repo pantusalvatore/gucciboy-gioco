@@ -5,6 +5,8 @@
 // ============================================================
 window.GB = window.GB || {};
 
+GB.OUTLINE = '#1a1020';
+
 GB.PAL = {
   k: '#2a1d17', K: '#6b4226', o: '#ee7a2c', O: '#b8501a',
   s: '#f2c9a5', S: '#d9a07c', e: '#1a1020', W: '#ffffff', m: '#8a2c2c',
@@ -531,6 +533,15 @@ GB.generateSprites = function (scene) {
           ctx.fillRect(fi * w + x, y, 1, 1);
         }
       });
+      // contorno scuro di 1 pixel: look più pulito e moderno
+      if (def.outline !== false) {
+        const img = ctx.getImageData(fi * w, 0, w, h), d = img.data;
+        const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0;
+        ctx.fillStyle = GB.OUTLINE;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          if (!solid(x, y) && (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))) ctx.fillRect(fi * w + x, y, 1, 1);
+        }
+      }
       tex.add(fi, 0, fi * w, 0, w, h);
     });
     tex.refresh();

@@ -26,7 +26,7 @@ GB.FONT = (function () {
     '#': [10,31,10,10,31,10,0], '%': [24,25,2,4,8,19,3], '=': [0,0,31,0,31,0,0],
   };
   const CHARS = Object.keys(G).join('');
-  const CW = 6, CH = 9, PER_ROW = 16;
+  const CW = 7, CH = 10, PER_ROW = 16;
 
   function build(scene, key, color, shadow) {
     const rows = Math.ceil(CHARS.length / PER_ROW);
@@ -35,13 +35,19 @@ GB.FONT = (function () {
     [...CHARS].forEach((ch, i) => {
       const ox = (i % PER_ROW) * CW, oy = Math.floor(i / PER_ROW) * CH;
       const g = G[ch];
-      for (let pass = 0; pass < 2; pass++) {
-        ctx.fillStyle = pass === 0 ? shadow : color;
-        const d = pass === 0 ? 1 : 0;
-        for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) {
-          if (g[y] & (16 >> x)) ctx.fillRect(ox + x + d, oy + y + d, 1, 1);
+      const on = (x, y) => x >= 0 && x < 5 && y >= 0 && y < 7 && (g[y] & (16 >> x));
+      // contorno scuro tutto intorno (leggibile su qualsiasi sfondo)
+      if (shadow) {
+        ctx.fillStyle = shadow;
+        for (let y = -1; y < 8; y++) for (let x = -1; x < 6; x++) {
+          if (on(x, y)) continue;
+          let near = false;
+          for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (on(x + dx, y + dy)) { near = true; break; }
+          if (near) ctx.fillRect(ox + x + 1, oy + y + 1, 1, 1);
         }
       }
+      ctx.fillStyle = color;
+      for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) if (on(x, y)) ctx.fillRect(ox + x + 1, oy + y + 1, 1, 1);
     });
     tex.refresh();
     const data = Phaser.GameObjects.RetroFont.Parse(scene, {
@@ -54,8 +60,8 @@ GB.FONT = (function () {
   return {
     CHARS,
     create(scene) {
-      build(scene, 'px', '#ffffff', '#1a1020');   // testo normale (tingibile con setTint)
-      build(scene, 'pxdark', '#1a1020', 'rgba(0,0,0,0)'); // testo scuro per fumetti
+      build(scene, 'px', '#ffffff', '#1a1020');   // testo chiaro con contorno (tingibile con setTint)
+      build(scene, 'pxdark', '#1a1020', null);     // testo scuro per fumetti e gesso
     },
   };
 })();
@@ -75,7 +81,7 @@ GB.txt = function (s) {
 
 // Scrive un testo pixel. opts: {size:1|2|3, color:0xRRGGBB, align:'left'|'center'|'right', dark:true}
 GB.text = function (scene, x, y, s, opts = {}) {
-  const t = scene.add.bitmapText(x, y, opts.dark ? 'pxdark' : 'px', GB.txt(s), 9 * (opts.size || 1));
+  const t = scene.add.bitmapText(x, y, opts.dark ? 'pxdark' : 'px', GB.txt(s), 9 * (opts.size || 1)); // 9 px per lettera (il font è largo 7)
   if (opts.color !== undefined) t.setTint(opts.color);
   if (opts.maxWidth) t.setMaxWidth(opts.maxWidth);
   const ax = opts.align === 'center' ? 0.5 : opts.align === 'right' ? 1 : 0;

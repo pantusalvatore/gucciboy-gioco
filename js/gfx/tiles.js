@@ -4,11 +4,11 @@
 window.GB = window.GB || {};
 
 GB.THEMES = {
-  prato:   { sky: ['#0f1433', '#2b3a73'], top: '#eef4ff', top2: '#3f8f3a', fill: '#6b4a2b', fill2: '#56391f', brick: '#a8452e', brick2: '#7a2f1f', plat: '#8a5a2b' },
-  cucina:  { sky: ['#cfe6e8', '#a9d0d4'], top: '#f2f2f2', top2: '#2a2a2a', fill: '#8f9aa6', fill2: '#6f7a86', brick: '#e8e2d0', brick2: '#b9b09a', plat: '#c0c6cc' },
-  salotto: { sky: ['#3b1d2a', '#5a2a3a'], top: '#b9783e', top2: '#8a5229', fill: '#6b3d1e', fill2: '#552f16', brick: '#c0392b', brick2: '#f1c232', plat: '#7a4a24' },
-  cantina: { sky: ['#14110f', '#2a231e'], top: '#77716a', top2: '#5c5751', fill: '#3d3935', fill2: '#2e2b28', brick: '#7a5230', brick2: '#4e3219', plat: '#6b4a2b' },
-  sala:    { sky: ['#2b0d12', '#5a1520'], top: '#b3202a', top2: '#e8b04a', fill: '#4a3a34', fill2: '#3a2c27', brick: '#e8b04a', brick2: '#a87a22', plat: '#f2f0e6' },
+  prato:   { sky: ['#3f9bff', '#bfe6ff'], top: '#f4f8ff', top2: '#3fae3a', fill: '#b5652e', fill2: '#8a4520', brick: '#c8582e', brick2: '#8a3a1c', plat: '#a8642b' },
+  cucina:  { sky: ['#e3f4f5', '#b9e0e4'], top: '#f2f2f2', top2: '#2a2a2a', fill: '#8f9aa6', fill2: '#6f7a86', brick: '#e8e2d0', brick2: '#b9b09a', plat: '#c0c6cc' },
+  salotto: { sky: ['#8a4a52', '#b8706a'], top: '#b9783e', top2: '#8a5229', fill: '#6b3d1e', fill2: '#552f16', brick: '#c0392b', brick2: '#f1c232', plat: '#7a4a24' },
+  cantina: { sky: ['#3e342c', '#5e4e40'], top: '#77716a', top2: '#5c5751', fill: '#3d3935', fill2: '#2e2b28', brick: '#7a5230', brick2: '#4e3219', plat: '#6b4a2b' },
+  sala:    { sky: ['#7a2430', '#b0434a'], top: '#b3202a', top2: '#e8b04a', fill: '#4a3a34', fill2: '#3a2c27', brick: '#e8b04a', brick2: '#a87a22', plat: '#f2f0e6' },
 };
 
 (function () {
@@ -27,24 +27,33 @@ GB.THEMES = {
   const R = (ctx, c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
 
   function tileset(scene, name, t) {
+    const DARK = 'rgba(26,16,32,0.55)', LIGHT = 'rgba(255,255,255,0.28)';
     canvas(scene, 'tiles_' + name, 16, 16, (ctx, f) => {
-      const r = rng(f * 77 + name.length);
       if (f === 0 || f === 1) {
+        // terreno a blocchi: fughe scure e luce in alto a sinistra
         R(ctx, t.fill, 0, 0, 16, 16);
-        for (let i = 0; i < 10; i++) R(ctx, t.fill2, Math.floor(r() * 15), Math.floor(r() * 15), 2, 1);
+        [[0, 0, 16, 8], [-8, 8, 16, 8], [8, 8, 16, 8]].forEach(([x, y, w, h]) => {
+          R(ctx, t.fill2, x, y + h - 1, w, 1); R(ctx, t.fill2, x + w - 1, y, 1, h);
+          R(ctx, LIGHT, x + 1, y, w - 2, 1); R(ctx, LIGHT, x, y + 1, 1, h - 2);
+        });
       }
       if (f === 0) {
-        if (name === 'prato') { R(ctx, t.top2, 0, 0, 16, 6); R(ctx, t.top, 0, 0, 16, 3); for (let x = 0; x < 16; x += 3) R(ctx, t.top, x, 3, 2, 1 + (x % 2)); }
+        if (name === 'prato') { R(ctx, t.top2, 0, 0, 16, 6); R(ctx, '#2c8a2a', 0, 5, 16, 1); R(ctx, t.top, 0, 0, 16, 3); for (let x = 0; x < 16; x += 4) R(ctx, t.top, x + 1, 3, 2, 1 + (x % 8 ? 1 : 0)); }
         else if (name === 'cucina') { for (let x = 0; x < 16; x += 4) R(ctx, (x / 4) % 2 ? t.top2 : t.top, x, 0, 4, 4); R(ctx, '#555', 0, 4, 16, 1); }
-        else if (name === 'salotto') { R(ctx, t.top, 0, 0, 16, 5); R(ctx, t.top2, 0, 5, 16, 1); R(ctx, t.top2, 7, 0, 1, 5); }
-        else if (name === 'cantina') { R(ctx, t.top, 0, 0, 16, 5); R(ctx, t.top2, 3, 1, 4, 2); R(ctx, t.top2, 10, 2, 3, 2); }
+        else if (name === 'salotto') { R(ctx, t.top, 0, 0, 16, 5); R(ctx, t.top2, 0, 5, 16, 1); R(ctx, t.top2, 7, 0, 1, 5); R(ctx, LIGHT, 0, 0, 16, 1); }
+        else if (name === 'cantina') { R(ctx, t.top, 0, 0, 16, 5); R(ctx, t.top2, 3, 1, 4, 2); R(ctx, t.top2, 10, 2, 3, 2); R(ctx, LIGHT, 0, 0, 16, 1); }
         else { R(ctx, t.top, 0, 0, 16, 5); R(ctx, t.top2, 0, 4, 16, 1); for (let x = 1; x < 16; x += 5) R(ctx, t.top2, x, 1, 2, 2); }
+        R(ctx, '#1a1020', 0, 0, 16, 1); // bordo netto in cima
       }
-      if (f === 2) { // mattone / blocco solido
+      if (f === 2) { // mattone fisso
         R(ctx, t.brick2, 0, 0, 16, 16); R(ctx, t.brick, 1, 1, 14, 6); R(ctx, t.brick, 0, 9, 7, 6); R(ctx, t.brick, 9, 9, 7, 6);
-        R(ctx, 'rgba(255,255,255,0.25)', 1, 1, 14, 1);
+        R(ctx, LIGHT, 1, 1, 14, 1);
       }
-      if (f === 3) { R(ctx, t.fill2, 0, 0, 16, 16); R(ctx, t.fill, 2, 2, 12, 12); }
+      if (f === 3) { // blocco a rilievo (pilastri)
+        R(ctx, '#1a1020', 0, 0, 16, 16); R(ctx, t.fill2, 1, 1, 14, 14); R(ctx, t.fill, 1, 1, 13, 13);
+        R(ctx, LIGHT, 1, 1, 13, 2); R(ctx, LIGHT, 1, 1, 2, 13);
+        R(ctx, DARK, 3, 3, 2, 2); R(ctx, DARK, 11, 3, 2, 2); R(ctx, DARK, 3, 11, 2, 2); R(ctx, DARK, 11, 11, 2, 2);
+      }
     }, 4);
   }
 
@@ -56,16 +65,30 @@ GB.THEMES = {
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       const r = rng(name.charCodeAt(0) * 31);
       if (name === 'prato') {
-        for (let i = 0; i < 60; i++) R(ctx, r() > 0.8 ? '#ffe9a8' : '#ffffff', Math.floor(r() * W), Math.floor(r() * 120), 1, 1);
-        ctx.fillStyle = '#f6f1c9'; ctx.beginPath(); ctx.arc(306, 34, 9, 0, 7); ctx.fill(); ctx.fillStyle = t.sky[0]; ctx.beginPath(); ctx.arc(311, 31, 8, 0, 7); ctx.fill(); // luna
-        ctx.fillStyle = '#e4ecff';
-        for (let x = 0; x < W; x += 2) { const y = 170 + Math.sin(x / 40) * 12 + Math.sin(x / 13) * 3; ctx.fillRect(x, y, 2, H - y); }
+        // nuvole morbide
+        const cloud = (x, y, k) => {
+          [['#dbeeff', 2], ['#ffffff', 0]].forEach(([c, dy0]) => {
+            ctx.fillStyle = c;
+            [[0, 4, 9], [10, 0, 12], [24, 4, 9]].forEach(([dx, dy, rr]) => { ctx.beginPath(); ctx.arc(x + dx * k, y + dy * k + dy0, rr * k, 0, 7); ctx.fill(); });
+          });
+        };
+        cloud(40, 40, 1); cloud(200, 24, 0.8); cloud(310, 56, 1.1);
+        // colline innevate con contorno
+        const hill = (cx0, w, h, col) => [cx0 - W, cx0, cx0 + W].forEach((cx) => {
+          ctx.fillStyle = '#1a1020'; ctx.beginPath(); ctx.ellipse(cx, 200, w + 1, h + 1, 0, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(cx, 200, w, h, 0, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.ellipse(cx, 200 - h * 0.72, w * 0.5, h * 0.3, 0, Math.PI, 0); ctx.fill();
+        });
+        hill(70, 80, 60, '#4cb84a'); hill(250, 110, 44, '#3a9e3c'); hill(380, 60, 70, '#4cb84a');
+        R(ctx, '#f4f8ff', 0, 200, W, H - 200);
         // case addobbate
-        [[30, 118], [150, 126], [260, 112]].forEach(([x, y], i) => {
-          R(ctx, '#3b2a4a', x, y, 56, 60); ctx.fillStyle = '#5c3a3a';
-          ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 28, y - 26); ctx.lineTo(x + 62, y); ctx.fill();
-          R(ctx, '#ffd36e', x + 8, y + 14, 10, 10); R(ctx, '#ffd36e', x + 38, y + 14, 10, 10); R(ctx, '#2a1d17', x + 24, y + 36, 10, 24);
-          for (let k = 0; k < 12; k++) R(ctx, ['#ff4a4a', '#4aff7a', '#ffe24a', '#4ac0ff'][k % 4], x - 4 + k * 5, y + 1 + (k % 2), 2, 2);
+        [[130, 150], [300, 156]].forEach(([x, y]) => {
+          R(ctx, '#1a1020', x - 1, y - 1, 58, 52); R(ctx, '#e8d8b8', x, y, 56, 50);
+          ctx.fillStyle = '#1a1020'; ctx.beginPath(); ctx.moveTo(x - 10, y + 2); ctx.lineTo(x + 28, y - 25); ctx.lineTo(x + 66, y + 2); ctx.fill();
+          ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(x - 8, y + 1); ctx.lineTo(x + 28, y - 24); ctx.lineTo(x + 64, y + 1); ctx.fill();
+          R(ctx, '#f4f8ff', x - 6, y - 2, 68, 3);
+          R(ctx, '#ffd36e', x + 8, y + 12, 10, 10); R(ctx, '#ffd36e', x + 38, y + 12, 10, 10); R(ctx, '#7a4a24', x + 24, y + 28, 10, 22);
+          for (let k = 0; k < 12; k++) R(ctx, ['#ff3a3a', '#2ecc40', '#ffdc00', '#0074d9'][k % 4], x - 4 + k * 5, y + 2 + (k % 2), 2, 2);
         });
       } else if (name === 'cucina') {
         for (let y = 0; y < H; y += 12) for (let x = 0; x < W; x += 12) R(ctx, (x + y) % 24 ? '#bfe0e3' : '#d8eff1', x + 1, y + 1, 11, 11);
@@ -74,21 +97,21 @@ GB.THEMES = {
         for (let i = 0; i < 12; i++) R(ctx, '#ffffff', 152 + Math.floor(r() * 56), 82 + Math.floor(r() * 20), 1, 1);
         for (let x = 40; x < W; x += 120) { R(ctx, '#a7a7b5', x, 150, 30, 20); R(ctx, '#6c6c7a', x - 2, 148, 34, 3); for (let s = 0; s < 3; s++) R(ctx, 'rgba(255,255,255,.5)', x + 6 + s * 8, 136 - s * 3, 2, 10); }
       } else if (name === 'salotto') {
-        for (let x = 0; x < W; x += 16) R(ctx, x % 32 ? '#4a2232' : '#55293a', x, 0, 16, H);
-        for (let x = 0; x < W; x += 16) R(ctx, '#6a3a1a', x, 190, 15, 50);
-        [[40, 50], [230, 50]].forEach(([x, y]) => { R(ctx, '#e8b04a', x - 3, y - 3, 66, 76); R(ctx, '#0f1433', x, y, 60, 70); R(ctx, '#e8b04a', x + 29, y, 2, 70); for (let i = 0; i < 15; i++) R(ctx, '#ffffff', x + Math.floor(r() * 60), y + Math.floor(r() * 70), 1, 1); });
+        for (let x = 0; x < W; x += 16) R(ctx, x % 32 ? '#b9605e' : '#c76e68', x, 0, 16, H);
+        for (let x = 0; x < W; x += 16) { R(ctx, '#7a4524', x, 190, 15, 50); R(ctx, '#f2e6cf', x, 186, 16, 4); }
+        [[40, 50], [230, 50]].forEach(([x, y]) => { R(ctx, '#1a1020', x - 4, y - 4, 68, 78); R(ctx, '#f2e6cf', x - 3, y - 3, 66, 76); R(ctx, '#2b3a73', x, y, 60, 70); R(ctx, '#f2e6cf', x + 29, y, 2, 70); for (let i = 0; i < 15; i++) R(ctx, '#ffffff', x + Math.floor(r() * 60), y + Math.floor(r() * 70), 1, 1); });
         // albero di Natale
         const tx = 150; for (let i = 0; i < 5; i++) { ctx.fillStyle = '#1e5631'; ctx.beginPath(); ctx.moveTo(tx - 12 - i * 6, 90 + i * 20); ctx.lineTo(tx, 60 + i * 20); ctx.lineTo(tx + 12 + i * 6, 90 + i * 20); ctx.fill(); }
         R(ctx, '#5e3a17', tx - 4, 160, 8, 30); R(ctx, '#f1c232', tx - 3, 54, 6, 6);
         for (let i = 0; i < 18; i++) R(ctx, ['#ff4a4a', '#ffe24a', '#4ac0ff'][i % 3], tx - 30 + Math.floor(r() * 60), 75 + Math.floor(r() * 80), 2, 2);
         R(ctx, '#c0392b', 120, 176, 14, 14); R(ctx, '#f1c232', 126, 176, 2, 14); R(ctx, '#2d6a3e', 168, 172, 18, 18); R(ctx, '#f1c232', 176, 172, 2, 18);
       } else if (name === 'cantina') {
-        for (let y = 0; y < H; y += 10) for (let x = (y / 10) % 2 ? -8 : 0; x < W; x += 16) R(ctx, r() > 0.5 ? '#2f2925' : '#362f2a', x + 1, y + 1, 14, 8);
+        for (let y = 0; y < H; y += 10) for (let x = (y / 10) % 2 ? -8 : 0; x < W; x += 16) R(ctx, r() > 0.5 ? '#6a5a4c' : '#76665a', x + 1, y + 1, 14, 8);
         for (let x = 30; x < W; x += 110) { for (let b = 0; b < 3; b++) { R(ctx, '#5e3a17', x + b * 22, 160, 20, 26); R(ctx, '#2a1d17', x + b * 22, 166, 20, 2); R(ctx, '#2a1d17', x + b * 22, 178, 20, 2); } }
         for (let x = 0; x < W; x += 64) { R(ctx, '#3a3530', x + 10, 60, 40, 3); for (let b = 0; b < 5; b++) R(ctx, b % 2 ? '#2d6a3e' : '#5a1a2e', x + 12 + b * 7, 46, 4, 14); }
         ctx.strokeStyle = 'rgba(220,220,220,.35)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(30, 24); ctx.moveTo(0, 12); ctx.lineTo(22, 0); ctx.stroke();
       } else {
-        for (let x = 0; x < W; x += 24) { R(ctx, '#6a1a26', x, 0, 12, H); }
+        for (let x = 0; x < W; x += 24) { R(ctx, '#a8323e', x, 0, 12, H); }
         for (let y = 20; y < 180; y += 40) for (let x = 6; x < W; x += 24) R(ctx, '#e8b04a', x, y, 2, 2);
         [[60, 20], [250, 20]].forEach(([x, y]) => { R(ctx, '#e8b04a', x, y, 2, 20); R(ctx, '#e8b04a', x - 20, y + 20, 42, 4); for (let k = 0; k < 5; k++) R(ctx, '#fff4c2', x - 18 + k * 9, y + 14, 3, 6); });
         R(ctx, '#f2f0e6', 0, 168, W, 10); R(ctx, '#c9c4b5', 0, 178, W, 3); R(ctx, '#5e3a17', 0, 181, W, 59);
@@ -108,6 +131,17 @@ GB.THEMES = {
       ctx.fillStyle = '#f28a1e'; ctx.beginPath(); ctx.arc(8, 8, 4.5, 0, Math.PI * 2); ctx.fill();
       R(ctx, '#7a3600', 4, 8, 9, 1); R(ctx, '#7a3600', 8, 4, 1, 9);
     }, 2);
+    canvas(scene, 'brick', 16, 16, (ctx) => {
+      R(ctx, '#1a1020', 0, 0, 16, 16); R(ctx, '#8a3a1c', 1, 1, 14, 14);
+      [[1, 1, 14, 6], [1, 9, 6, 6], [9, 9, 6, 6]].forEach(([x, y, w, h]) => { R(ctx, '#d0632f', x, y, w, h); R(ctx, '#f08a52', x, y, w, 1); });
+    });
+    canvas(scene, 'gift', 16, 16, (ctx, f) => {
+      R(ctx, '#1a1020', 0, 0, 16, 16); R(ctx, '#e0303a', 1, 1, 14, 14); R(ctx, '#ff5a5f', 1, 1, 14, 2);
+      R(ctx, '#ffd24a', 7, 1, 2, 14); R(ctx, '#ffd24a', 1, 7, 14, 2);
+      R(ctx, '#ffd24a', 4, 3, 3, 2); R(ctx, '#ffd24a', 9, 3, 3, 2);
+      if (f) { R(ctx, '#ffffff', 3, 11, 1, 1); R(ctx, '#ffffff', 12, 4, 1, 1); R(ctx, '#ffffff', 11, 12, 1, 1); }
+    }, 2);
+    canvas(scene, 'brickbit', 5, 5, (ctx) => { R(ctx, '#1a1020', 0, 0, 5, 5); R(ctx, '#d0632f', 1, 1, 3, 3); });
     canvas(scene, 'used', 16, 16, (ctx) => { R(ctx, '#3b3540', 0, 0, 16, 16); R(ctx, '#56505c', 1, 1, 14, 14); R(ctx, '#3b3540', 3, 3, 2, 2); R(ctx, '#3b3540', 11, 3, 2, 2); R(ctx, '#3b3540', 3, 11, 2, 2); R(ctx, '#3b3540', 11, 11, 2, 2); });
     canvas(scene, 'infinite', 16, 16, (ctx, f) => {
       R(ctx, f ? '#f1c232' : '#ffffff', 0, 0, 16, 16); R(ctx, '#7a1aa8', 1, 1, 14, 14);
