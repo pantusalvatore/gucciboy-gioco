@@ -1,0 +1,62 @@
+// ============================================================
+// CONFIGURAZIONE GENERALE — modifica qui testi, fisica e durate
+// ============================================================
+window.GB = window.GB || {};
+
+GB.CONFIG = {
+  TILE: 16,
+  VIEW_H: 240,       // altezza interna del gioco in pixel (15 tile)
+  ROWS: 15,
+  GRAVITY: 900,
+  DEBUG: false,
+
+  PLAYER: {
+    speed: 110,          // velocità normale
+    accel: 1100,
+    airAccel: 800,
+    jump: 340,           // salto normale
+    jumpCut: 0.45,       // rilasciando SALTA presto il salto è più basso
+    stompBounce: 260,
+    coyoteMs: 100,       // si può saltare ancora per un attimo dopo il bordo
+    bufferMs: 130,       // un tocco di SALTA poco prima di atterrare vale
+    lives: 3,
+    maxLives: 9,
+    spawnInvulnMs: 1500,
+  },
+
+  POWER: {
+    ballMs: 10000,       // durata palla da basket
+    giantMs: 10000,      // durata siringa (gigante)
+    undiesMs: 10000,     // durata mutande
+    giantScale: 2,
+    ballSpeed: 250,
+    ballCooldownMs: 260,
+    maxBalls: 3,
+  },
+
+  BOSS: {
+    hpPerPhase: 10,
+    phases: 3,
+  },
+
+  TEXT: {
+    title: 'Le avventure di Gucciboy',
+    subtitle: 'il pranzo della vigilia',
+    // Dedica finale: cambiala come vuoi
+    dedication: 'Buon Natale, Franzo! Guarisci presto!',
+    dedicationSub: 'Con affetto, dai tuoi amici',
+    credits: [
+      'Un gioco fatto a mano per Gucciboy',
+      'Grafica, musica e gesso: originali',
+      'Nessuna gamba è stata maltrattata',
+      '(tranne una)',
+    ],
+  },
+
+  // Per sostituire uno sprite generato con un'immagine vera:
+  //   'player': { url: 'assets/player.png', frameWidth: 16, frameHeight: 24 }
+  // Le chiavi sono quelle definite in js/gfx/sprites.js (stesse dimensioni dei frame).
+  ASSETS: {
+    images: {},
+  },
+};
