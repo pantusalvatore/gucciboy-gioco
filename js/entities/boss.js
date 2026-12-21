@@ -98,6 +98,7 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
   startFight() {
     const s = this.scene, T = 16;
     this.active2 = true;
+    GB.state.checkpoint = true;   // morendo si riparte dall'ingresso dell'arena
     const x0 = this.cfg.arenaStart * T, x1 = this.cfg.arenaEnd * T;
     // chiude l'arena
     const cam = s.cameras.main, w = Math.max(cam.width, x1 - x0);

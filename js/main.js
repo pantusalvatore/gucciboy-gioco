@@ -47,6 +47,17 @@ GB.button = function (scene, x, y, label, onClick, opts) {
   // Audio sbloccato al primo tocco
   ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, () => GB.Sound.unlock(), { passive: true }));
 
+  // Pausa automatica se si gira il telefono in verticale o si cambia app
+  const autoPause = () => {
+    if (!GB.game) return;
+    const portrait = window.innerHeight > window.innerWidth && GB.game.device.input.touch;
+    if (!(document.hidden || portrait)) return;
+    const g = GB.game.scene.getScene('Game');
+    if (g && GB.game.scene.isActive('Game')) g.pauseGame();
+  };
+  window.addEventListener('resize', autoPause);
+  document.addEventListener('visibilitychange', autoPause);
+
   GB.game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',

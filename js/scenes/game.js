@@ -14,6 +14,8 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     const T = 16;
     this.over = false;
     this.won = false;
+    // la scena viene riusata tra un livello e l'altro: azzera tutto
+    this.boss = null; this.goalX = null; this.flag = null; this.cpSprite = null; this.infiniteBlocks = [];
     this.levelBottom = GB.CONFIG.VIEW_H + 24;
     this.physics.world.setBounds(0, -200, lv.pixelW, GB.CONFIG.VIEW_H + 400, true, true, false, false);
 
