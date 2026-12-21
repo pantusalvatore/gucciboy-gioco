@@ -20,12 +20,10 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     this.levelBottom = GB.CONFIG.VIEW_H + 24;
     this.physics.world.setBounds(0, -200, lv.pixelW, GB.CONFIG.VIEW_H + 400, true, true, false, false);
 
-    // Sfondo con parallasse
-    this.bg = this.add.tileSprite(0, 0, GB.LW, GB.CONFIG.VIEW_H, 'bg_' + def.theme).setOrigin(0).setScrollFactor(0).setDepth(-10);
-    // lo sfondo non si ingrandisce con lo zoom: riempie esattamente il campo di gioco sotto la barra
+    // Sfondo a tre strati con parallasse: riempie esattamente il campo di gioco sotto la barra
     {
       const R = GB.CONFIG.RES, z = (GB.CONFIG.ZOOM || 1) * R, cw = this.scale.width, ch = this.scale.height - GB.CONFIG.BAR * R;
-      this.bg.setScale(cw / (z * GB.LW), ch / GB.CONFIG.VIEW_H / z).setPosition(cw / 2 - cw / (2 * z), ch / 2 - ch / (2 * z));
+      this.backdrop = GB.addBackdrop(this, def.theme, cw / 2 - cw / (2 * z), ch / 2 - ch / (2 * z), GB.LW, cw / (z * GB.LW), ch / GB.CONFIG.VIEW_H / z, -10);
     }
 
     // Tilemap
@@ -33,6 +31,8 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     const ts = map.addTilesetImage('tiles', 'tiles_' + def.theme, T, T, 0, 0);
     this.layer = map.createLayer(0, ts, 0, 0).setDepth(2);
     this.layer.setCollisionByExclusion([-1]);
+    this.levelData = lv;
+    GB.paintTiles(this, def.theme); // terreno in alta definizione sopra la mappa
 
     // Gruppi
     this.enemies = this.physics.add.group();
@@ -139,6 +139,18 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     cam.setDeadzone(24, 40);
     cam.setRoundPixels(true);
 
+    // Atmosfera: bordi dello schermo un po' più scuri e, al chiuso, pulviscolo dorato nella luce
+    if (cam.postFX) { cam.postFX.clear(); cam.postFX.addVignette(0.5, 0.5, 0.82, 0.32); }
+    if (def.theme !== 'prato') {
+      const motes = this.add.particles(0, 0, 'mote', {
+        x: { min: 0, max: lv.pixelW }, y: { min: 10, max: GB.CONFIG.VIEW_H - 50 }, lifespan: { min: 4000, max: 7000 },
+        speedX: { min: -5, max: 5 }, speedY: { min: -6, max: 2 }, scale: { min: 0.5, max: 1.2 }, frequency: 90, maxParticles: 90,
+        blendMode: 'ADD', alpha: { onEmit: () => 0, onUpdate: (p, k, t) => Math.sin(t * Math.PI) * 0.75 },
+      }).setDepth(1.5);
+      this.events.once('shutdown', () => motes.destroy());
+    }
+    this.wasGround = true; this.dustAt = 0;
+
     // Tastiera (extra per PC)
     this.keys = this.input.keyboard.addKeys({
       left: 'LEFT', right: 'RIGHT', up: 'UP', a: 'A', d: 'D', w: 'W', space: 'SPACE', z: 'Z', x: 'X', j: 'J', k: 'K', esc: 'ESC', p: 'P', m: 'M',
@@ -228,6 +240,14 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     this.helpers.forEach((h) => h.tick(P, time));
     if (this.boss) this.boss.tick(time, dt, P);
 
+    // Polvere (o neve) sotto i piedi: all'atterraggio e quando corre
+    if (!P.dead) {
+      const g = P.onGround, vx = P.body.velocity.x;
+      if (g && !this.wasGround) this.puff(P.x, P.body.bottom, 6);
+      else if (g && Math.abs(vx) > 70 && time > this.dustAt) { this.dustAt = time + 120; this.puff(P.x - Math.sign(vx) * 4, P.body.bottom, 1); }
+      this.wasGround = g;
+    }
+
     // Ombre morbide sotto chi tocca terra
     const sg = this.shadowG; sg.clear();
     const shadow = (o) => {
@@ -239,7 +259,7 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     if (this.boss) { shadow(this.boss); shadow(this.boss.beppe); }
 
     // Parallasse
-    this.bg.tilePositionX = this.cameras.main.scrollX * 0.3;
+    this.backdrop.scroll(this.cameras.main.scrollX);
 
     // Cartelli del tutorial
     this.signs.forEach((s) => {
@@ -308,6 +328,7 @@ GB.GameScene = class GameScene extends Phaser.Scene {
   giantSmashTile(t) {
     if (!t || (t.index !== GB.TILE.BRICK && t.index !== GB.TILE.BLOCK)) return false;
     this.layer.removeTileAt(t.x, t.y);
+    GB.unpaintTile(this, t.x, t.y);
     this.debris(t.pixelX + 8, t.pixelY + 8, t.index === GB.TILE.BRICK ? 'brickbit' : undefined);
     GB.Sound.play('break');
     this.cameras.main.shake(60, 0.003);
@@ -358,6 +379,14 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     for (let i = 0; i < n; i++) {
       const d = this.add.rectangle(x, y, 2, 2, color).setDepth(30);
       this.tweens.add({ targets: d, x: x + Phaser.Math.Between(-14, 14), y: y + Phaser.Math.Between(-14, 6), alpha: 0, duration: 300, onComplete: () => d.destroy() });
+    }
+  }
+
+  puff(x, y, n) {
+    const tint = this.levelData.def.theme === 'prato' ? 0xffffff : 0xe8dcc4;
+    for (let i = 0; i < n; i++) {
+      const d = this.add.image(x + Phaser.Math.Between(-5, 5), y - 1, 'puff').setDepth(8).setTint(tint).setAlpha(0.8).setScale(0.5);
+      this.tweens.add({ targets: d, x: d.x + Phaser.Math.Between(-10, 10), y: y - Phaser.Math.Between(3, 9), scale: 1.3 + Math.random(), alpha: 0, duration: 380 + Math.random() * 200, ease: 'Quad.Out', onComplete: () => d.destroy() });
     }
   }
 

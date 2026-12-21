@@ -8,7 +8,7 @@ GB.MenuScene = class MenuScene extends Phaser.Scene {
     GB.hdCam(this);
     const W = GB.LW, H = GB.LH, cx = W / 2;
     const save = GB.Save.get();
-    this.bg = this.add.tileSprite(0, 0, W, H, 'bg_prato').setOrigin(0);
+    this.bg = GB.addBackdrop(this, 'prato', 0, 0, W, 1, H / GB.CONFIG.VIEW_H, -10);
     this.add.particles(0, 0, 'dot', { x: { min: 0, max: W }, y: -4, lifespan: 7000, speedY: { min: 15, max: 30 }, speedX: { min: -8, max: 8 }, scale: { min: 0.5, max: 1 }, alpha: 0.8, frequency: 140 }).setDepth(30);
 
     // Il gesso con il titolo
@@ -33,7 +33,7 @@ GB.MenuScene = class MenuScene extends Phaser.Scene {
       y += 24;
       // selezione livelli sbloccati
       GB.text(this, cx, y - 6, 'Livelli sbloccati', { align: 'center', color: 0xc9c4b5 });
-      y += 14;
+      y += 20;
       const n = GB.LEVELS.length, step = 26, x0 = cx - ((n - 1) * step) / 2;
       GB.LEVELS.forEach((l, i) => {
         const ok = l.id <= save.unlocked;
@@ -64,7 +64,7 @@ GB.MenuScene = class MenuScene extends Phaser.Scene {
 
   refreshMute() { this.muteT.setText(GB.txt(GB.Sound.isMuted() ? 'Audio: no' : 'Audio: si\'')); }
 
-  update(t) { this.bg.tilePositionX = t * 0.01; }
+  update(t) { this.bg.scroll(t * 0.03); }
 
   play(level, reset) {
     if (reset) GB.Save.reset();

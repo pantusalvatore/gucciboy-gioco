@@ -2,7 +2,7 @@
 // Strategia "prima la rete": con internet arriva sempre l'ultima versione pubblicata,
 // senza internet si usa la copia salvata. Se aggiungi un file al gioco, aggiungilo a FILES
 // (il test tests/pwa.test.js controlla che l'elenco sia completo).
-const CACHE = 'gucciboy-v2';
+const CACHE = 'gucciboy-v3';
 const FILES = [
   './',
   'index.html',
@@ -19,6 +19,8 @@ const FILES = [
   'js/gfx/sprites.js',
   'js/gfx/hd.js',
   'js/gfx/tiles.js',
+  'js/gfx/world.js',
+  'js/gfx/backdrop.js',
   'js/audio/audio.js',
   'js/save.js',
   'js/levels/builder.js',
