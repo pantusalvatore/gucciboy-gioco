@@ -28,7 +28,8 @@ GB.say = function (scene, target, text, ms, opts) {
   // In gioco la striscia sta nella scena dei contatori: non è ingrandita dallo zoom e resta attiva col gioco in pausa.
   const ui = inGame && scene.scene.get('UI');
   const host = ui && ui.sys.isActive() ? ui : scene;
-  const pause = !!opts.pause && host !== scene;
+  // Nel livello del boss i dialoghi non fermano mai il gioco.
+  const pause = !!opts.pause && host !== scene && !scene.boss;
 
   // Il gioco si ferma solo con Gucciboy fermo a terra: se è in aria la battuta aspetta l'atterraggio.
   const P = inGame && scene.player;

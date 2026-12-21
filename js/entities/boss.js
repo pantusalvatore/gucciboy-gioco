@@ -1,5 +1,5 @@
 // ============================================================
-// BOSS FINALE — Lil Gioielliere. 3 fasi da 10 colpi:
+// BOSS FINALE — Lil Gioielliere. 3 fasi da 3 colpi:
 //  1) lancia bottiglie   2) schizzi di alcol a ventaglio + salti
 //  3) palline di cacca rimbalzanti; compare il MURO INFINITO
 // Si colpisce saltandogli in testa o con le palle da basket.
@@ -109,9 +109,9 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
     s.physics.add.collider(s.player, this.wall);
     s.physics.add.collider(s.enemies, this.wall);
     GB.Sound.music('boss');
-    GB.say(s, this, this.phase === 0 ? this.Q.intro : this.phase === 1 ? this.Q.phase2 : this.Q.phase3, 2200, { bg: 0xffe0e0, pause: true });
-    s.time.delayedCall(2300, () => GB.say(s, this.beppe, GB.CHARACTERS.princess.captive, 2000, { bg: 0xffe0f0, pause: true }));
-    this.nextAttack = s.time.now + 1800;
+    GB.say(s, this, this.phase === 0 ? this.Q.intro : this.phase === 1 ? this.Q.phase2 : this.Q.phase3, 2200, { bg: 0xffe0e0 });
+    s.time.delayedCall(2300, () => GB.say(s, this.beppe, GB.CHARACTERS.princess.captive, 2000, { bg: 0xffe0f0 }));
+    this.nextAttack = s.time.now + 3000;
     if (this.phase === 2) this.revealInfinite();
   }
 
@@ -127,14 +127,14 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
     if (this.busy) { if (this.body.blocked.down) this.body.setVelocityX(0); return; }
 
     // cammina avanti e indietro
-    const speed = [32, 45, 55][this.phase];
+    const speed = [26, 34, 40][this.phase];
     const minX = (this.cfg.arenaStart + 3) * T, maxX = (this.cfg.arenaEnd - 5) * T;
     if (this.x < minX) this.dir = 1; else if (this.x > maxX) this.dir = -1;
     if (this.body.blocked.down) this.body.setVelocityX(this.dir * speed);
 
     if (time > this.nextAttack && !P.dead) {
       this.attack(P);
-      this.nextAttack = time + [2600, 2200, 2000][this.phase];
+      this.nextAttack = time + [3600, 3200, 3000][this.phase];
     }
   }
 
@@ -152,13 +152,13 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
       const [vx, vy] = aim(1.2);
       new GB.BossShot(s, this.x, this.y - 20, 'bottle', vx, vy);
     } else if (this.phase === 1) {
-      [-40, 0, 40].forEach((sp, i) => { const [vx, vy] = aim(1.0 + i * 0.2, sp * 1.5); new GB.BossShot(s, this.x, this.y - 20, 'splash', vx, vy); });
-      if (Math.random() < 0.5 && this.body.blocked.down) {
+      [-30, 30].forEach((sp, i) => { const [vx, vy] = aim(1.0 + i * 0.2, sp * 1.5); new GB.BossShot(s, this.x, this.y - 20, 'splash', vx, vy); });
+      if (Math.random() < 0.3 && this.body.blocked.down) {
         this.body.setVelocityY(-330);
         s.time.delayedCall(750, () => s.cameras.main.shake(120, 0.006));
       }
     } else {
-      [0, 1].forEach((i) => {
+      [0].forEach((i) => {
         const dir = P.x < this.x ? -1 : 1;
         new GB.BossShot(s, this.x, this.y - 20, 'poop', dir * (70 + i * 50), -220 - i * 60);
       });
@@ -199,9 +199,9 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
       this.busy = true;
       s.cameras.main.shake(300, 0.012);
       this.body.setVelocityY(-300);
-      GB.say(s, this, this.phase === 1 ? this.Q.phase2 : this.Q.phase3, 2200, { bg: 0xffe0e0, pause: true });
+      GB.say(s, this, this.phase === 1 ? this.Q.phase2 : this.Q.phase3, 2200, { bg: 0xffe0e0 });
       s.time.delayedCall(700, () => this.applyPhaseLook());
-      s.time.delayedCall(1300, () => { this.busy = false; this.nextAttack = s.time.now + 800; });
+      s.time.delayedCall(1300, () => { this.busy = false; this.nextAttack = s.time.now + 1800; });
     }
     return true;
   }
@@ -214,7 +214,7 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
     GB.Sound.play('flag');
     s.hazards.getChildren().slice().forEach((h) => h.destroy());
     if (this.stink) this.stink.stop();
-    GB.say(s, this, this.Q.defeat, 1800, { bg: 0xffe0e0, pause: true });
+    GB.say(s, this, this.Q.defeat, 1800, { bg: 0xffe0e0 });
     this.setFrame(2);
     s.time.delayedCall(1200, () => {
       this.body.checkCollision.none = true;
@@ -227,7 +227,7 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
       this.beppe.play('beppe_cheer');
       s.tweens.add({ targets: this.beppe, x: s.player.x + 20, duration: 1200, delay: 500 });
       s.player.frozen = true;
-      GB.say(s, this.beppe, GB.CHARACTERS.princess.rescued, 2500, { bg: 0xffe0f0, pause: true });
+      GB.say(s, this.beppe, GB.CHARACTERS.princess.rescued, 2500, { bg: 0xffe0f0 });
     });
     s.time.delayedCall(4600, () => GB.say(s, s.player, GB.CHARACTERS.player.winQuote, 2200));
     s.time.delayedCall(7000, () => {

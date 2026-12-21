@@ -42,7 +42,7 @@ GB.CONFIG = {
   },
 
   BOSS: {
-    hpPerPhase: 6,       // colpi per fase (3 fasi)
+    hpPerPhase: 3,       // colpi per fase (3 fasi)
     phases: 3,
   },
 
@@ -51,9 +51,9 @@ GB.CONFIG = {
     subtitle: 'il pranzo della vigilia',
     // Dedica finale: cambiala come vuoi
     dedication: 'Buon Natale, Franzo! Guarisci presto!',
-    dedicationSub: 'Con affetto, dai tuoi amici',
+    dedicationSub: 'Con affetto, Pasa',
     credits: [
-      'Un gioco fatto a mano per Gucciboy',
+      'Un gioco fatto da Pasa per Gucciboy',
       'Grafica, musica e gamba rotta: originali',
       'Nessuna gamba è stata maltrattata',
       '(tranne una)',

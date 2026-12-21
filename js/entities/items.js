@@ -93,6 +93,24 @@ GB.HitBlock = class HitBlock extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
+  // Sfondato da Gucciboy gigante: rilascia quello che contiene e sparisce
+  smash(player) {
+    const s = this.scene, x = this.x, y = this.y;
+    s.enemies.getChildren().forEach((e) => {
+      if (e.alive && Math.abs(e.x - this.x) < 14 && Math.abs(e.body.bottom - this.body.top) < 4) e.kill(this.x);
+    });
+    if (!this.used) {
+      if (this.kind === 'brick') s.popCoin(this.x, this.y - 10);
+      else if (this.kind === 'gift') for (let i = 0; i < this.left; i++) s.time.delayedCall(i * 110, () => s.popCoin(x, y - 10));
+      else if (this.kind === 'secret') for (let i = 0; i < (this.data2.n || 5); i++) s.time.delayedCall(i * 110, () => s.popCoin(x, y - 10));
+      else if (this.kind === 'special') new GB.BallPickup(s, this.x, this.y - 8, false);
+    }
+    GB.Sound.play('break');
+    s.debris(this.x, this.y, this.kind === 'brick' ? 'brickbit' : undefined);
+    s.cameras.main.shake(60, 0.003);
+    this.destroy();
+  }
+
   hit(player) {
     if (this.bumping) return;
     if (this.kind !== 'infinite' && this.used) { GB.Sound.play('bump'); return; }

@@ -3,7 +3,7 @@ window.GB = window.GB || {};
 
 GB.STORY = [
   { sprite: 'player', text: '24 dicembre. La tavola è apparecchiata, il ragù sobbolle dalle sei del mattino.' },
-  { sprite: 'beppe', text: 'Ma la principessa Beppe Ribes (sì, è un maschio col vestito: lunga storia) è stato rapito!' },
+  { sprite: 'beppe', text: 'Ma hanno rapito la principessa Beppe Ribes!' },
   { sprite: 'boss', text: 'A rapirlo è stato Lil Gioielliere: vuole portarselo con sé a Mendrisio!' },
   { sprite: 'player', frame: 3, text: 'Gucciboy ha una gamba rotta. Ma il pranzo non aspetta nessuno.', quote: 'Aight, bet!' },
 ];

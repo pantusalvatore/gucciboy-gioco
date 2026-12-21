@@ -110,10 +110,11 @@ GB.GameScene = class GameScene extends Phaser.Scene {
 
     // Collisioni
     const P = this.player;
-    this.physics.add.collider(P, this.layer);
+    // da gigante Gucciboy sfonda pilastri e mattoni fissi (il terreno no)
+    this.physics.add.collider(P, this.layer, null, (p, t) => !(p.isGiant && this.giantSmashTile(t)));
     this.physics.add.collider(P, this.oneways, null, () => !P.dead);
     this.physics.add.collider(P, this.movers, (p, m) => { if (p.body.touching.down) p.riding = m; }, () => !P.dead);
-    this.physics.add.collider(P, this.blocks, (p, b) => this.onBlock(p, b), (p) => !p.dead);
+    this.physics.add.collider(P, this.blocks, (p, b) => this.onBlock(p, b), (p, b) => !p.dead && !(p.isGiant && this.giantSmashBlock(b)));
     [this.layer, this.oneways, this.blocks, this.movers].forEach((g) => {
       this.physics.add.collider(this.enemies, g);
       this.physics.add.collider(this.balls, g);
@@ -293,9 +294,24 @@ GB.GameScene = class GameScene extends Phaser.Scene {
   // Testata contro un blocco: si colpisce solo quello più vicino al centro di Gucciboy
   onBlock(P, b) {
     const fromBelow = P.body.touching.up && b.body.touching.down;
-    const giantSmash = P.isGiant && (b.kind === 'brick' || (b.kind === 'special' && !b.used));
-    if (giantSmash) { b.hit(P); return; }
     if (fromBelow && (!this.headHit || Math.abs(b.x - P.x) < Math.abs(this.headHit.x - P.x))) this.headHit = b;
+  }
+
+  // Gucciboy gigante tocca un blocco: lo sfonda (il muro infinito lo attraversa)
+  giantSmashBlock(b) {
+    if (!b.active) return true;
+    if (b.kind !== 'infinite') b.smash(this.player);
+    return true;
+  }
+
+  // Gucciboy gigante tocca una tile: pilastri e mattoni fissi vanno in pezzi
+  giantSmashTile(t) {
+    if (!t || (t.index !== GB.TILE.BRICK && t.index !== GB.TILE.BLOCK)) return false;
+    this.layer.removeTileAt(t.x, t.y);
+    this.debris(t.pixelX + 8, t.pixelY + 8, t.index === GB.TILE.BRICK ? 'brickbit' : undefined);
+    GB.Sound.play('break');
+    this.cameras.main.shake(60, 0.003);
+    return true;
   }
 
   // Un punto è solido? (per i nemici che si girano sui bordi)
