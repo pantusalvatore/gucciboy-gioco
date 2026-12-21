@@ -2,13 +2,14 @@
 window.GB = window.GB || {};
 
 function dim(scene, a) {
-  return scene.add.rectangle(0, 0, scene.scale.width, scene.scale.height, 0x14162e, a === undefined ? 0.8 : a).setOrigin(0).setInteractive();
+  return scene.add.rectangle(0, 0, GB.LW, GB.LH, 0x14162e, a === undefined ? 0.8 : a).setOrigin(0).setInteractive();
 }
 
 GB.PauseScene = class PauseScene extends Phaser.Scene {
   constructor() { super('Pause'); }
   create() {
-    const W = this.scale.width, H = this.scale.height, cx = W / 2;
+    GB.hdCam(this);
+    const W = GB.LW, H = GB.LH, cx = W / 2;
     dim(this, 0.75);
     GB.text(this, cx, 40, 'Pausa', { size: 3, align: 'center' });
     GB.text(this, cx, 72, 'La gamba rotta si riposa un attimo.', { align: 'center', color: 0xc9c4b5 });
@@ -39,12 +40,13 @@ GB.PauseScene = class PauseScene extends Phaser.Scene {
 GB.GameOverScene = class GameOverScene extends Phaser.Scene {
   constructor() { super('GameOver'); }
   create() {
-    const W = this.scale.width, H = this.scale.height, cx = W / 2;
+    GB.hdCam(this);
+    const W = GB.LW, H = GB.LH, cx = W / 2;
     GB.Sound.stopMusic();
     GB.Sound.play('gameover');
     this.add.rectangle(0, 0, W, H, 0x14162e).setOrigin(0);
     GB.text(this, cx, 44, 'Game over', { size: 3, align: 'center', color: 0xd12a2a });
-    const p = this.add.sprite(cx, 116, 'player', 4).setScale(3).setAngle(90);
+    const p = this.add.sprite(cx, 116, 'player', 4).setScale(2.4).setAngle(90);
     GB.say(this, p, 'La gamba... sempre la gamba!', 60000);
     GB.text(this, cx, 146, 'Livello ' + GB.state.level + ' - panettoni: ' + GB.state.coins, { align: 'center', color: 0xc9c4b5 });
     GB.button(this, cx, 176, 'Riprova il livello', () => { GB.newRun(GB.state.level); this.scene.start('Game'); }, { width: 190 });
@@ -55,15 +57,16 @@ GB.GameOverScene = class GameOverScene extends Phaser.Scene {
 GB.VictoryScene = class VictoryScene extends Phaser.Scene {
   constructor() { super('Victory'); }
   create() {
-    const W = this.scale.width, H = this.scale.height, cx = W / 2;
+    GB.hdCam(this);
+    const W = GB.LW, H = GB.LH, cx = W / 2;
     GB.Save.setBest(GB.state ? GB.state.coins : 0);
     GB.Sound.music('victory');
     this.add.tileSprite(0, 0, W, H, 'bg_sala').setOrigin(0);
     this.add.rectangle(0, 0, W, H, 0x14162e, 0.45).setOrigin(0);
     GB.text(this, cx, 44, 'Vittoria!', { size: 3, align: 'center', color: 0xe8b04a });
     GB.text(this, cx, 78, 'Il pranzo della vigilia è salvo.', { align: 'center' });
-    const hero = this.add.sprite(cx - 30, 154, 'player', 3).setScale(3);
-    const beppe = this.add.sprite(cx + 30, 154, 'beppe', 0).setScale(3).play('beppe_cheer');
+    const hero = this.add.sprite(cx - 30, 154, 'player', 3).setScale(2.4);
+    const beppe = this.add.sprite(cx + 30, 154, 'beppe', 0).setScale(2.7).play('beppe_cheer');
     this.tweens.add({ targets: [hero, beppe], y: 144, duration: 400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.time.delayedCall(400, () => GB.say(this, beppe, GB.CHARACTERS.princess.rescued, 3000));
     this.time.delayedCall(3600, () => GB.say(this, hero, GB.CHARACTERS.player.winQuote, 3500));
@@ -79,7 +82,8 @@ GB.VictoryScene = class VictoryScene extends Phaser.Scene {
 GB.CreditsScene = class CreditsScene extends Phaser.Scene {
   constructor() { super('Credits'); }
   create() {
-    const W = this.scale.width, H = this.scale.height, cx = W / 2;
+    GB.hdCam(this);
+    const W = GB.LW, H = GB.LH, cx = W / 2;
     const T = GB.CONFIG.TEXT;
     this.add.rectangle(0, 0, W, H, 0x14162e).setOrigin(0);
     this.add.particles(0, 0, 'dot', { x: { min: 0, max: W }, y: -4, lifespan: 7000, speedY: { min: 15, max: 30 }, alpha: 0.7, frequency: 120 });

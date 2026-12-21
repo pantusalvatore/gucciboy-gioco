@@ -18,6 +18,7 @@ GB.CHARACTERS = {
     deathQuotes: ['La gamba... sempre la gamba!', 'Ahia, la gamba!', 'Stupida gamba rotta!'],
     winQuote: 'Anche con la gamba rotta, sono il più forte!',
     ballQuote: 'Palla! Gang!',
+    ballRainQuote: 'Venti palle, bro!',
     giantQuote: 'Sono un armadio, bro!',
     giantEndQuote: 'Uff... di nuovo piccolo.',
     undiesQuote: 'Ridammi i jeans, doc!',

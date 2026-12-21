@@ -5,7 +5,8 @@ GB.MenuScene = class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
 
   create() {
-    const W = this.scale.width, H = this.scale.height, cx = W / 2;
+    GB.hdCam(this);
+    const W = GB.LW, H = GB.LH, cx = W / 2;
     const save = GB.Save.get();
     this.bg = this.add.tileSprite(0, 0, W, H, 'bg_prato').setOrigin(0);
     this.add.particles(0, 0, 'dot', { x: { min: 0, max: W }, y: -4, lifespan: 7000, speedY: { min: 15, max: 30 }, speedX: { min: -8, max: 8 }, scale: { min: 0.5, max: 1 }, alpha: 0.8, frequency: 140 }).setDepth(30);
@@ -27,9 +28,9 @@ GB.MenuScene = class MenuScene extends Phaser.Scene {
     this.tweens.add({ targets: title, y: title.y - 2, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
 
     // Gucciboy arrabbiato e la principessa
-    const hero = this.add.sprite(46, H - 50, 'player', 0).setScale(3);
+    const hero = this.add.sprite(46, H - 46, 'player', 0).setScale(2.4);
     this.tweens.add({ targets: hero, y: hero.y - 3, duration: 600, yoyo: true, repeat: -1 });
-    const beppe = this.add.sprite(W - 54, H - 52, 'beppe', 0).setScale(3).play('beppe_cheer');
+    const beppe = this.add.sprite(W - 54, H - 52, 'beppe', 0).setScale(2.7).play('beppe_cheer');
     this.add.image(W - 54, H - 54, 'cage').setScale(2.2).setAlpha(0.9);
     GB.text(this, W - 54, H - 12, 'Beppe Ribes', { align: 'center', color: 0xf49ac2 });
 

@@ -14,7 +14,8 @@ GB.BossShot = class BossShot extends Phaser.Physics.Arcade.Sprite {
     scene.hazards.add(this);
     this.kind = kind;
     this.body.setVelocity(vx, vy);
-    this.body.setSize(this.width - 2, this.height - 2);
+    const k = this.frame.customData.k || 1; // le misure del corpo sono in unità del vecchio disegno
+    this.body.setSize((this.width - 2) / k, (this.height - 2) / k);
     this.bounces = 0;
     this.setDepth(12);
   }
@@ -171,7 +172,7 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
     if (falling && above) {
       P.bounce(true);
       P.body.setVelocityY(-380);
-      this.hit(900);
+      if (this.hit(900)) P.giveBallRain(GB.CONFIG.POWER.ballRain);
     } else if (this.scene.time.now > this.invulnUntil - 600) {
       P.hurt();
     }
@@ -179,7 +180,7 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
 
   hit(invulnMs) {
     const s = this.scene;
-    if (this.defeated || !this.active2 || s.time.now < this.invulnUntil) return;
+    if (this.defeated || !this.active2 || s.time.now < this.invulnUntil) return false;
     this.invulnUntil = s.time.now + invulnMs;
     this.hits++;
     GB.Sound.play('bosshit');
@@ -190,7 +191,7 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
     if (Math.random() < 0.5) GB.say(s, this, Phaser.Utils.Array.GetRandom(this.Q.hit), 1200, { bg: 0xffe0e0 });
 
     const total = this.C.hpPerPhase * this.C.phases;
-    if (this.hits >= total) return this.defeat();
+    if (this.hits >= total) { this.defeat(); return true; }
     const newPhase = Math.floor(this.hits / this.C.hpPerPhase);
     if (newPhase !== this.phase) {
       this.phase = newPhase;
@@ -202,6 +203,7 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
       s.time.delayedCall(700, () => this.applyPhaseLook());
       s.time.delayedCall(1300, () => { this.busy = false; this.nextAttack = s.time.now + 800; });
     }
+    return true;
   }
 
   defeat() {

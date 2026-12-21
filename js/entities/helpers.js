@@ -15,7 +15,7 @@ GB.Helper = class Helper extends Phaser.GameObjects.Sprite {
     this.label = GB.text(scene, x, y + 2, this.cfg.name, { align: 'center', color: type === 'moji' ? 0xee7a2c : 0x7cf04a }).setDepth(6);
     this.idle = scene.tweens.add({ targets: this, scaleY: 1.04, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     // un piccolo "!" sopra la testa finché non è stato usato
-    this.mark = GB.text(scene, x, y - this.height - 14, '!', { size: 2, align: 'center', color: 0xe8b04a }).setDepth(6);
+    this.mark = GB.text(scene, x, y - this.height - 19, '!', { size: 2, align: 'center', color: 0xe8b04a }).setDepth(6);
     scene.tweens.add({ targets: this.mark, y: this.mark.y - 4, duration: 400, yoyo: true, repeat: -1 });
   }
 

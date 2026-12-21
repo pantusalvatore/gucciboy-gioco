@@ -21,11 +21,11 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     this.physics.world.setBounds(0, -200, lv.pixelW, GB.CONFIG.VIEW_H + 400, true, true, false, false);
 
     // Sfondo con parallasse
-    this.bg = this.add.tileSprite(0, 0, this.scale.width, GB.CONFIG.VIEW_H, 'bg_' + def.theme).setOrigin(0).setScrollFactor(0).setDepth(-10);
+    this.bg = this.add.tileSprite(0, 0, GB.LW, GB.CONFIG.VIEW_H, 'bg_' + def.theme).setOrigin(0).setScrollFactor(0).setDepth(-10);
     // lo sfondo non si ingrandisce con lo zoom: riempie esattamente il campo di gioco sotto la barra
     {
-      const z = GB.CONFIG.ZOOM || 1, cw = this.scale.width, ch = this.scale.height - GB.CONFIG.BAR;
-      this.bg.setScale(1 / z, ch / GB.CONFIG.VIEW_H / z).setPosition(cw / 2 - cw / (2 * z), ch / 2 - ch / (2 * z));
+      const R = GB.CONFIG.RES, z = (GB.CONFIG.ZOOM || 1) * R, cw = this.scale.width, ch = this.scale.height - GB.CONFIG.BAR * R;
+      this.bg.setScale(cw / (z * GB.LW), ch / GB.CONFIG.VIEW_H / z).setPosition(cw / 2 - cw / (2 * z), ch / 2 - ch / (2 * z));
     }
 
     // Tilemap
@@ -130,20 +130,13 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     // Telecamera
     const cam = this.cameras.main;
     // il campo di gioco comincia sotto la barra in alto
-    cam.setViewport(0, GB.CONFIG.BAR, this.scale.width, this.scale.height - GB.CONFIG.BAR);
+    const R = GB.CONFIG.RES;
+    cam.setViewport(0, GB.CONFIG.BAR * R, this.scale.width, this.scale.height - GB.CONFIG.BAR * R);
     cam.setBounds(0, 0, lv.pixelW, GB.CONFIG.VIEW_H);
-    cam.setZoom(GB.CONFIG.ZOOM || 1);
+    cam.setZoom((GB.CONFIG.ZOOM || 1) * R);
     cam.startFollow(P, true, 0.15, 0.12, 0, 0);
     cam.setDeadzone(24, 40);
     cam.setRoundPixels(true);
-
-    // Neve sul prato
-    if (def.snow) {
-      this.add.particles(0, 0, 'dot', {
-        x: { min: 0, max: this.scale.width }, y: -4, lifespan: 7000, speedY: { min: 15, max: 30 }, speedX: { min: -8, max: 8 },
-        scale: { min: 0.5, max: 1 }, alpha: { min: 0.5, max: 0.9 }, frequency: 120,
-      }).setScrollFactor(0).setDepth(30);
-    }
 
     // Tastiera (extra per PC)
     this.keys = this.input.keyboard.addKeys({
@@ -159,6 +152,16 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     else this.scene.get('UI').events.emit('level-start');
     this.scene.bringToTop('UI');
 
+    // Neve sul prato (disegnata sullo schermo, sopra il gioco)
+    const ui = this.scene.get('UI');
+    if (def.snow && ui.sys.displayList) {
+      const snow = ui.add.particles(0, 0, 'dot', {
+        x: { min: 0, max: GB.LW }, y: GB.CONFIG.BAR - 4, lifespan: 7000, speedY: { min: 15, max: 30 }, speedX: { min: -8, max: 8 },
+        scale: { min: 0.5, max: 1 }, alpha: { min: 0.5, max: 0.9 }, frequency: 120,
+      }).setDepth(1);
+      this.events.once('shutdown', () => snow.destroy());
+    }
+
     GB.Sound.music(def.music);
     this.showIntro();
     this.lastGag = 0;
@@ -168,14 +171,17 @@ GB.GameScene = class GameScene extends Phaser.Scene {
   }
 
   showIntro() {
-    const cam = this.cameras.main;
-    const cx = cam.width / 2;
-    const title = GB.text(this, cx, 40, 'Livello ' + this.def.id, { size: 1, align: 'center', color: 0xe8b04a }).setScrollFactor(0).setDepth(80);
-    const name = GB.text(this, cx, 54, this.def.name, { size: 2, align: 'center' }).setScrollFactor(0).setDepth(80);
-    const sub = GB.text(this, cx, 78, this.def.intro || '', { size: 1, align: 'center', color: 0xc9c4b5 }).setScrollFactor(0).setDepth(80);
+    // titolo del livello sullo schermo (scena UI), sotto la barra in alto
+    const ui = this.scene.get('UI');
+    if (!ui.sys.displayList) return;
+    const cx = GB.LW / 2, y0 = GB.CONFIG.BAR + 14;
+    const title = GB.text(ui, cx, y0, 'Livello ' + this.def.id, { size: 1, align: 'center', color: 0xe8b04a }).setDepth(80);
+    const name = GB.text(ui, cx, y0 + 14, this.def.name, { size: 2, align: 'center' }).setDepth(80);
+    const sub = GB.text(ui, cx, y0 + 38, this.def.intro || '', { size: 1, align: 'center', color: 0xc9c4b5 }).setDepth(80);
     const parts = [title, name, sub];
     if (this.st.checkpoint) { name.setText(GB.txt('Si riparte!')); sub.setText(GB.txt('Vite: ' + this.st.lives)); }
-    this.tweens.add({ targets: parts, alpha: 0, delay: 1800, duration: 500, onComplete: () => parts.forEach((p) => p.destroy()) });
+    ui.tweens.add({ targets: parts, alpha: 0, delay: 1800, duration: 500, onComplete: () => parts.forEach((p) => p.destroy()) });
+    this.events.once('shutdown', () => parts.forEach((p) => p.scene && p.destroy()));
     this.time.delayedCall(500, () => {
       if (!this.player.dead) GB.say(this, this.player, Phaser.Utils.Array.GetRandom(GB.CHARACTERS.player.startQuotes), 1400);
     });

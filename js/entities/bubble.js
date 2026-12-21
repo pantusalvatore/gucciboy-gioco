@@ -56,7 +56,7 @@ GB.say = function (scene, target, text, ms, opts) {
   }
   if (cur) cur.c.destroy();
 
-  const W = host.scale.width;
+  const W = GB.LW;
   const name = opts.name || GB.speakerName(target);
   const pad = 4;
   let c;

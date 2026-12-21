@@ -15,7 +15,8 @@ GB.BootScene = class BootScene extends Phaser.Scene {
 
   create() {
     GB.FONT.create(this);
-    GB.generateSprites(this);
+    GB.generateHD(this);      // personaggi e oggetti in alta definizione
+    GB.generateSprites(this); // il resto in pixel art
     GB.generateTiles(this);
     this.makeAnims();
     this.scene.start(GB.START_SCENE || (GB.MenuScene ? 'Menu' : 'Game'));

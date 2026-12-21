@@ -9,6 +9,8 @@ GB.CONFIG = {
   ROWS: 15,
   GRAVITY: 900,
   BAR: 30,            // altezza della barra in alto (contatori e dialoghi), fuori dal campo di gioco
+  RES: 3,            // risoluzione interna: 3 pixel veri per ogni pixel logico (grafica in alta definizione)
+  HR: 4,             // pixel per unità degli sprite in alta definizione
   ZOOM: 1.3,          // ingrandimento della telecamera in gioco (personaggi e oggetti più grandi)
   DEBUG: false,
 
@@ -33,7 +35,10 @@ GB.CONFIG = {
     giantScale: 2,
     ballSpeed: 250,
     ballCooldownMs: 260,
+    ballRainCooldownMs: 150, // palle regalate dal boss: si tira più svelti
+    ballRain: 20,            // palle da basket per ogni schiacciata su Lil Gioielliere
     maxBalls: 3,
+    ballRainMax: 8,
   },
 
   BOSS: {

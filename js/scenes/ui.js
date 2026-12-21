@@ -10,7 +10,8 @@ GB.UIScene = class UIScene extends Phaser.Scene {
   constructor() { super('UI'); }
 
   create() {
-    const W = this.scale.width, H = this.scale.height;
+    GB.hdCam(this);
+    const W = GB.LW, H = GB.LH;
     this.W = W; this.H = H;
     this.input.addPointer(3);
 
@@ -86,8 +87,11 @@ GB.UIScene = class UIScene extends Phaser.Scene {
     const W = this.W, H = this.H;
     const t = { left: false, right: false, jump: false, throw: false };
     const jx = W - 38, jy = H - 40, tx = W - 96, ty = H - 26;
-    this.input.manager.pointers.forEach((p) => {
-      if (!p.isDown || p.y < 70) return;
+    const R = GB.CONFIG.RES;
+    this.input.manager.pointers.forEach((q) => {
+      if (!q.isDown) return;
+      const p = { x: q.x / R, y: q.y / R };   // da pixel veri a misure logiche
+      if (p.y < 70) return;
       if (p.x < W * 0.34) {
         if (p.x < 60) t.left = true; else t.right = true;
       } else if (p.x > W * 0.55) {
@@ -134,7 +138,7 @@ GB.UIScene = class UIScene extends Phaser.Scene {
     // Timer dei power-up (barra che si svuota)
     const C = GB.CONFIG.POWER;
     const vals = {
-      ball: P.power.ballInfinite ? { r: 1, label: 'PALLE INFINITE' } : P.power.ball > 0 ? { r: P.power.ball / C.ballMs, label: 'PALLA ' + Math.ceil(P.power.ball / 1000) + 's' + (P.isGiant ? ' (pausa)' : '') } : null,
+      ball: P.power.ballInfinite ? { r: 1, label: 'PALLE INFINITE' } : P.power.ballCount > 0 && !(P.power.ball > 0) ? { r: Math.min(1, P.power.ballCount / GB.CONFIG.POWER.ballRain), label: 'PALLE x' + P.power.ballCount } : P.power.ball > 0 ? { r: P.power.ball / C.ballMs, label: 'PALLA ' + Math.ceil(P.power.ball / 1000) + 's' + (P.isGiant ? ' (pausa)' : '') } : null,
       giant: P.power.giant > 0 ? { r: P.power.giant / C.giantMs, label: 'GIGANTE ' + Math.ceil(P.power.giant / 1000) + 's' } : null,
       undies: P.power.undies > 0 ? { r: P.power.undies / C.undiesMs, label: 'MUTANDE ' + Math.ceil(P.power.undies / 1000) + 's' } : null,
     };

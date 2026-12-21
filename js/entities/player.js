@@ -21,7 +21,7 @@ GB.Player = class Player extends Phaser.Physics.Arcade.Sprite {
     this.facing = 1;
     this.dead = false;
     this.frozen = false;
-    this.power = { ball: 0, giant: 0, undies: 0, ballInfinite: false };
+    this.power = { ball: 0, giant: 0, undies: 0, ballInfinite: false, ballCount: 0 };
     this.lastGroundAt = 0;
     this.jumpBufferedAt = -1000;
     this.jumping = false;
@@ -33,7 +33,8 @@ GB.Player = class Player extends Phaser.Physics.Arcade.Sprite {
 
   get onGround() { return this.body.blocked.down || this.body.touching.down; }
   get isGiant() { return this.power.giant > 0; }
-  get canThrow() { return !this.isGiant && (this.power.ball > 0 || this.power.ballInfinite); }
+  get hasBalls() { return this.power.ball > 0 || this.power.ballInfinite || this.power.ballCount > 0; }
+  get canThrow() { return !this.isGiant && this.hasBalls; }
   get prefix() { return this.power.undies > 0 ? 'u_' : 'p_'; }
 
   tick(ctrl, time, dt) {
@@ -94,12 +95,15 @@ GB.Player = class Player extends Phaser.Physics.Arcade.Sprite {
 
   tryThrow(time) {
     if (!this.canThrow) {
-      if (this.isGiant && (this.power.ball > 0 || this.power.ballInfinite)) GB.Sound.play('bump');
+      if (this.isGiant && this.hasBalls) GB.Sound.play('bump');
       return;
     }
-    if (time - this.lastThrowAt < this.P.ballCooldownMs) return;
-    if (this.scene.balls.countActive(true) >= this.P.maxBalls) return;
+    // con le palle del boss (a numero) si tira più svelti e se ne possono avere più in aria
+    const rain = this.power.ballCount > 0 && !this.power.ballInfinite && !(this.power.ball > 0);
+    if (time - this.lastThrowAt < (rain ? this.P.ballRainCooldownMs : this.P.ballCooldownMs)) return;
+    if (this.scene.balls.countActive(true) >= (rain ? this.P.ballRainMax : this.P.maxBalls)) return;
     this.lastThrowAt = time;
+    if (rain) this.power.ballCount--;
     new GB.Ball(this.scene, this.x + this.facing * 8, this.y - 2, this.facing);
     GB.Sound.play('throw');
   }
@@ -117,6 +121,13 @@ GB.Player = class Player extends Phaser.Physics.Arcade.Sprite {
       p.undies -= dt;
       if (p.undies <= 0) { p.undies = 0; this.scene.events.emit('power-end', 'undies'); }
     }
+  }
+
+  // 20 palle da basket ogni volta che si schiaccia Lil Gioielliere
+  giveBallRain(n) {
+    this.power.ballCount += n;
+    GB.Sound.play('power');
+    GB.say(this.scene, this, GB.CHARACTERS.player.ballRainQuote, 1100);
   }
 
   giveBall(infinite) {

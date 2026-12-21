@@ -58,11 +58,16 @@ GB.button = function (scene, x, y, label, onClick, opts) {
   window.addEventListener('resize', autoPause);
   document.addEventListener('visibilitychange', autoPause);
 
+  // misure logiche dello schermo (quelle usate da tutte le scene)
+  GB.LW = W; GB.LH = GB.CONFIG.VIEW_H;
+  // le scene disegnano in misure logiche; la telecamera le ingrandisce alla risoluzione vera
+  GB.hdCam = (scene) => scene.cameras.main.setZoom(GB.CONFIG.RES).setOrigin(0, 0);
+
   GB.game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
-    width: W,
-    height: GB.CONFIG.VIEW_H,
+    width: W * GB.CONFIG.RES,
+    height: GB.CONFIG.VIEW_H * GB.CONFIG.RES,
     backgroundColor: '#14162e',
     pixelArt: true,
     roundPixels: true,

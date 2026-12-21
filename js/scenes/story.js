@@ -12,7 +12,8 @@ GB.StoryScene = class StoryScene extends Phaser.Scene {
   constructor() { super('Story'); }
 
   create() {
-    const W = this.scale.width, H = this.scale.height;
+    GB.hdCam(this);
+    const W = GB.LW, H = GB.LH;
     this.page = 0;
     this.add.rectangle(0, 0, W, H, 0x14162e).setOrigin(0);
     // cornice a tovaglia
@@ -21,7 +22,7 @@ GB.StoryScene = class StoryScene extends Phaser.Scene {
     g.fillStyle(0x14162e, 1).fillRect(16, 16, W - 32, H - 32);
     g.lineStyle(2, 0xf2f0e6, 1).strokeRect(16, 16, W - 32, H - 32);
 
-    this.spr = this.add.sprite(W / 2, 88, 'player', 0).setScale(3);
+    this.spr = this.add.sprite(W / 2, 88, 'player', 0).setScale(2.4);
     this.txt = GB.text(this, W / 2, 140, '', { align: 'center', maxWidth: W - 80 });
     this.quote = null;
     GB.text(this, W / 2, H - 30, 'Tocca per continuare', { align: 'center', color: 0xe8b04a }).setAlpha(0.8);
@@ -36,7 +37,7 @@ GB.StoryScene = class StoryScene extends Phaser.Scene {
   show() {
     const p = GB.STORY[this.page];
     this.spr.setTexture(p.sprite, p.frame || 0);
-    this.spr.setScale(p.sprite === 'boss' ? 2 : 3);
+    this.spr.setScale(p.sprite === 'boss' ? 1.8 : p.sprite === 'beppe' ? 2.7 : 2.4);
     this.txt.setText(GB.txt(p.text));
     if (this.quote) { this.quote.destroy(); this.quote = null; }
     if (p.quote) this.quote = GB.say(this, this.spr, p.quote, 5000);
