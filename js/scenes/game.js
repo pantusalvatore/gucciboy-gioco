@@ -102,7 +102,7 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     const P = this.player;
     this.physics.add.collider(P, this.layer);
     this.physics.add.collider(P, this.oneways, null, () => !P.dead);
-    this.physics.add.collider(P, this.movers, null, () => !P.dead);
+    this.physics.add.collider(P, this.movers, (p, m) => { if (p.body.touching.down) p.riding = m; }, () => !P.dead);
     this.physics.add.collider(P, this.blocks, (p, b) => this.onBlock(p, b), (p) => !p.dead);
     [this.layer, this.oneways, this.blocks, this.movers].forEach((g) => {
       this.physics.add.collider(this.enemies, g);
@@ -188,6 +188,9 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     const P = this.player;
     const ctrl = this.ctrl = this.readControls();
     P.tick(ctrl, time, dt);
+    // la pentola mobile trasporta Gucciboy
+    if (P.riding && !P.dead) { P.x += P.riding.body.deltaX(); }
+    P.riding = null;
 
     // Bordo sinistro e caduta nel vuoto
     if (P.x < 8) { P.x = 8; P.body.setVelocityX(Math.max(0, P.body.velocity.x)); }

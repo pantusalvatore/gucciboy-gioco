@@ -123,7 +123,7 @@ GB.HitBlock = class HitBlock extends Phaser.Physics.Arcade.Sprite {
   }
 };
 
-// Piattaforma mobile (pentola). Trasporta Gucciboy grazie al body.friction di Arcade.
+// Piattaforma mobile (pentola). Il trasporto di Gucciboy è gestito in GameScene.update.
 GB.Mover = class Mover extends Phaser.Physics.Arcade.Image {
   constructor(scene, x, y, m) {
     super(scene, x, y, 'mover');
