@@ -1,5 +1,5 @@
 // ============================================================
-// BOSS FINALE — Lo Zio Astemio. 3 fasi da 10 colpi:
+// BOSS FINALE — Lil Gioielliere. 3 fasi da 10 colpi:
 //  1) lancia bottiglie   2) schizzi di alcol a ventaglio + salti
 //  3) palline di cacca rimbalzanti; compare il MURO INFINITO
 // Si colpisce saltandogli in testa o con le palle da basket.
@@ -187,7 +187,7 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
     s.time.delayedCall(90, () => this.clearTint());
     this.setFrame(2);
     s.time.delayedCall(300, () => { if (!this.defeated) this.setFrame(0); });
-    if (Math.random() < 0.3) GB.say(s, this, Phaser.Utils.Array.GetRandom(this.Q.hit), 1200, { bg: 0xffe0e0 });
+    if (Math.random() < 0.5) GB.say(s, this, Phaser.Utils.Array.GetRandom(this.Q.hit), 1200, { bg: 0xffe0e0 });
 
     const total = this.C.hpPerPhase * this.C.phases;
     if (this.hits >= total) return this.defeat();

@@ -157,11 +157,15 @@ GB.UIScene = class UIScene extends Phaser.Scene {
     const boss = game.boss;
     if (boss && boss.active2) {
       const total = GB.CONFIG.BOSS.hpPerPhase * GB.CONFIG.BOSS.phases;
-      const w = Math.min(200, this.W - 200), x = this.W / 2 - w / 2;
-      this.bossName.setText(GB.txt(GB.CHARACTERS.boss.name + ' - fase ' + (boss.phase + 1)));
-      this.bossG.fillStyle(0x14162e, 0.8).fillRect(x - 2, 16, w + 4, 8);
-      this.bossG.fillStyle(0xd12a2a, 1).fillRect(x, 18, w * (1 - boss.hits / total), 4);
-      for (let i = 1; i < GB.CONFIG.BOSS.phases; i++) this.bossG.fillStyle(0xf2f0e6, 1).fillRect(x + (w * i) / GB.CONFIG.BOSS.phases, 16, 1, 8);
+      // stessa zona dei dialoghi: tra i contatori e i pulsanti (sotto i contatori se lo schermo è stretto)
+      const narrow = this.W - 228 < 220;
+      const zx0 = narrow ? 140 : 158, zx1 = narrow ? this.W - 6 : this.W - 70, ty = narrow ? 32 : 4;
+      const w = Math.min(200, zx1 - zx0 - 10), x = (zx0 + zx1) / 2 - w / 2;
+      this.bossName.setPosition((zx0 + zx1) / 2, ty);
+      this.bossName.setText(GB.txt(GB.CHARACTERS.boss.name + ' ' + (boss.phase + 1) + '/' + GB.CONFIG.BOSS.phases));
+      this.bossG.fillStyle(0x14162e, 0.8).fillRect(x - 2, ty + 12, w + 4, 8);
+      this.bossG.fillStyle(0xd12a2a, 1).fillRect(x, ty + 14, w * (1 - boss.hits / total), 4);
+      for (let i = 1; i < GB.CONFIG.BOSS.phases; i++) this.bossG.fillStyle(0xf2f0e6, 1).fillRect(x + (w * i) / GB.CONFIG.BOSS.phases, ty + 12, 1, 8);
     } else this.bossName.setText('');
   }
 };

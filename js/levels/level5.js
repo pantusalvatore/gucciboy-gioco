@@ -4,7 +4,7 @@ GB.defineLevel({
   name: 'La sala del pranzo',
   theme: 'sala',
   music: 'cantina',
-  intro: 'Beppe Ribes è qui. E anche lo Zio Astemio.',
+  intro: 'Beppe Ribes è qui. E anche Lil Gioielliere.',
   width: 80,
   start: 3,
   checkpoint: 40,

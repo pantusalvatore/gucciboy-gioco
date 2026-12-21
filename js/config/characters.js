@@ -48,12 +48,12 @@ GB.CHARACTERS = {
   },
 
   boss: {
-    name: 'Lo Zio Astemio',
+    name: 'Lil Gioielliere',
     quotes: {
-      intro: 'Sono troppo responsabile!',
-      phase2: 'Che sfigato!',
+      intro: 'LECCO ALE, LECCO ALE, LECCO ALEEE!',
+      phase2: 'Sei un molle del c***o!',
       phase3: 'Sentivo puzza di sfigato!',
-      hit: ['Sono troppo responsabile!', 'Che sfigato!', 'Ahia!'],
+      hit: ['Schifoso comasco!', 'Sei un molle del c***o!', 'LECCO ALE, LECCO ALE, LECCO ALEEE!', 'Sentivo puzza di sfigato!', 'Sono troppo responsabile!'],
       defeat: 'Va bene... salto il dolce.',
     },
   },

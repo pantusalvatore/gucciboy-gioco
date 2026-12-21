@@ -43,12 +43,12 @@ GB.GameOverScene = class GameOverScene extends Phaser.Scene {
     GB.Sound.stopMusic();
     GB.Sound.play('gameover');
     this.add.rectangle(0, 0, W, H, 0x14162e).setOrigin(0);
-    GB.text(this, cx, 30, 'Game over', { size: 3, align: 'center', color: 0xd12a2a });
-    const p = this.add.sprite(cx, 114, 'player', 4).setScale(3).setAngle(90);
+    GB.text(this, cx, 44, 'Game over', { size: 3, align: 'center', color: 0xd12a2a });
+    const p = this.add.sprite(cx, 116, 'player', 4).setScale(3).setAngle(90);
     GB.say(this, p, 'La gamba... sempre la gamba!', 60000);
-    GB.text(this, cx, 144, 'Livello ' + GB.state.level + ' - panettoni: ' + GB.state.coins, { align: 'center', color: 0xc9c4b5 });
-    GB.button(this, cx, 172, 'Riprova il livello', () => { GB.newRun(GB.state.level); this.scene.start('Game'); }, { width: 190 });
-    GB.button(this, cx, 206, 'Menu principale', () => this.scene.start('Menu'), { width: 190, bg: 0x14162e });
+    GB.text(this, cx, 146, 'Livello ' + GB.state.level + ' - panettoni: ' + GB.state.coins, { align: 'center', color: 0xc9c4b5 });
+    GB.button(this, cx, 176, 'Riprova il livello', () => { GB.newRun(GB.state.level); this.scene.start('Game'); }, { width: 190 });
+    GB.button(this, cx, 210, 'Menu principale', () => this.scene.start('Menu'), { width: 190, bg: 0x14162e });
   }
 };
 
@@ -60,8 +60,8 @@ GB.VictoryScene = class VictoryScene extends Phaser.Scene {
     GB.Sound.music('victory');
     this.add.tileSprite(0, 0, W, H, 'bg_sala').setOrigin(0);
     this.add.rectangle(0, 0, W, H, 0x14162e, 0.45).setOrigin(0);
-    GB.text(this, cx, 18, 'Vittoria!', { size: 3, align: 'center', color: 0xe8b04a });
-    GB.text(this, cx, 50, 'Il pranzo della vigilia è salvo.', { align: 'center' });
+    GB.text(this, cx, 44, 'Vittoria!', { size: 3, align: 'center', color: 0xe8b04a });
+    GB.text(this, cx, 78, 'Il pranzo della vigilia è salvo.', { align: 'center' });
     const hero = this.add.sprite(cx - 30, 154, 'player', 3).setScale(3);
     const beppe = this.add.sprite(cx + 30, 154, 'beppe', 0).setScale(3).play('beppe_cheer');
     this.tweens.add({ targets: [hero, beppe], y: 144, duration: 400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
@@ -71,7 +71,7 @@ GB.VictoryScene = class VictoryScene extends Phaser.Scene {
       const h = this.add.image(Phaser.Math.Between(20, W - 20), H + 10, 'heart').setScale(1.5);
       this.tweens.add({ targets: h, y: -10, duration: Phaser.Math.Between(3000, 6000), delay: i * 400, repeat: -1 });
     }
-    GB.text(this, cx, 62, 'Panettoni raccolti: ' + (GB.state ? GB.state.coins : 0), { align: 'center', color: 0xe8b04a });
+    GB.text(this, cx, 92, 'Panettoni raccolti: ' + (GB.state ? GB.state.coins : 0), { align: 'center', color: 0xe8b04a });
     GB.button(this, cx, H - 18, 'Continua', () => this.scene.start('Credits'), { width: 150 });
   }
 };
