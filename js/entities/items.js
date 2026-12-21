@@ -11,7 +11,7 @@ GB.Ball = class Ball extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
     scene.balls.add(this);
-    this.body.setCircle(4);
+    this.body.setCircle(5, 0.5, 0.5);
     this.body.setVelocity(dir * GB.CONFIG.POWER.ballSpeed, -80);
     this.dir = dir;
     this.bounces = 0;
@@ -46,7 +46,7 @@ GB.BallPickup = class BallPickup extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
     scene.pickups.add(this);
     this.body.setAllowGravity(false);
-    this.body.setCircle(6, -2, -2);
+    this.body.setCircle(7, -1.5, -1.5);
     this.kind = 'ball';
     this.infinite = infinite;
     this.spawnY = y;

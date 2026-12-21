@@ -124,8 +124,9 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     // Telecamera
     const cam = this.cameras.main;
     cam.setBounds(0, 0, lv.pixelW, GB.CONFIG.VIEW_H);
-    cam.startFollow(P, true, 0.15, 0.15, 0, 0);
-    cam.setDeadzone(24, GB.CONFIG.VIEW_H);
+    cam.setZoom(GB.CONFIG.ZOOM || 1);
+    cam.startFollow(P, true, 0.15, 0.12, 0, 0);
+    cam.setDeadzone(24, 40);
     cam.setRoundPixels(true);
 
     // Neve sul prato
@@ -231,7 +232,7 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     if (P.power.undies > 0 && time - this.lastGag > 2600) {
       this.lastGag = time;
       const cam = this.cameras.main;
-      const vis = this.enemies.getChildren().filter((e) => e.alive && e.x > cam.scrollX && e.x < cam.scrollX + cam.width);
+      const vis = this.enemies.getChildren().filter((e) => e.alive && e.x > cam.worldView.x && e.x < cam.worldView.right);
       if (vis.length) {
         GB.say(this, Phaser.Utils.Array.GetRandom(vis), Phaser.Utils.Array.GetRandom(['Fiuuu!', 'Ahahah!', 'Bei boxer!', 'Ahah, il gesso!']), 1200, { bg: 0xffe0f0 });
         GB.Sound.play('whistle');

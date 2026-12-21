@@ -23,7 +23,7 @@ GB.Enemy = class Enemy extends Phaser.Physics.Arcade.Sprite {
   wakeCheck() {
     if (this.awake) return true;
     const cam = this.scene.cameras.main;
-    if (this.x < cam.scrollX + cam.width + 24 && this.x > cam.scrollX - 64) this.awake = true;
+    if (this.x < cam.worldView.right + 40 && this.x > cam.worldView.x - 64) this.awake = true;
     return this.awake;
   }
 
@@ -116,7 +116,7 @@ GB.Flyer = class Flyer extends GB.Enemy {
   constructor(scene, x, y) {
     super(scene, x, y, 'flyer', GB.CHARACTERS.enemies.flyer);
     this.body.setAllowGravity(false);
-    this.body.setSize(16, 7).setOffset(2, 3);
+    this.body.setSize(20, 9).setOffset(3, 5);
     this.baseY = y; this.homeX = x; this.t0 = Math.random() * 1000;
     this.play('flyer_fly');
   }

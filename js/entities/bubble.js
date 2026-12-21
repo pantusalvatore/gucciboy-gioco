@@ -31,28 +31,31 @@ GB.say = function (scene, target, text, ms, opts) {
   const name = opts.name || GB.speakerName(target);
   const maxW = Math.min(300, x1 - x0) - 12;
 
-  const nameT = name ? GB.text(scene, 0, 0, name + ':', { color: opts.nameColor || 0xffd24a }) : null;
-  const txt = GB.text(scene, 0, 0, text, { maxWidth: maxW });
+  const nameT = name ? GB.text(inGame && scene.scene.get('UI').sys.isActive() ? scene.scene.get('UI') : scene, 0, 0, name + ':', { color: opts.nameColor || 0xffd24a }) : null;
+  const txt = GB.text(inGame && scene.scene.get('UI').sys.isActive() ? scene.scene.get('UI') : scene, 0, 0, text, { maxWidth: maxW });
   const pad = 5;
   const nameH = nameT ? Math.ceil(nameT.height) + 2 : 0;
   const w = Math.max(nameT ? nameT.width : 0, txt.width) + pad * 2, h = nameH + Math.ceil(txt.height) + pad * 2;
-  const g = scene.add.graphics();
+  // in gioco la striscia sta nella scena dei contatori, che non è ingrandita dallo zoom
+  const ui = inGame && scene.scene.get('UI');
+  const host = ui && ui.sys.isActive() ? ui : scene;
+  const g = host.add.graphics();
   g.fillStyle(0x1a1020, 1).fillRoundedRect(-1, -1, w + 2, h + 2, 5);
   g.fillStyle(0x14162e, 0.92).fillRoundedRect(0, 0, w, h, 4);
   g.fillStyle(opts.bg || 0xffffff, 1).fillRect(0, 3, 2, h - 6); // bordino colorato per personaggio
   if (nameT) nameT.setPosition(pad, pad);
   txt.setPosition(pad, pad + nameH);
   const parts = nameT ? [g, nameT, txt] : [g, txt];
-  const c = scene.add.container(Math.round((x0 + x1) / 2 - w / 2), y0, parts).setDepth(200).setScrollFactor(0);
+  const c = host.add.container(Math.round((x0 + x1) / 2 - w / 2), y0, parts).setDepth(200).setScrollFactor(0);
   c.bh = h;
 
   // Più battute insieme si impilano (massimo 2 visibili).
-  const list = scene._dialogs = (scene._dialogs || []).filter((d) => d.scene);
+  const list = host._dialogs = (host._dialogs || []).filter((d) => d.scene);
   if (target._bubble && target._bubble.scene) target._bubble.destroy();
   list.push(c);
   while (list.length > 2) list.shift().destroy();
-  scene._dialogY = y0;
-  const layout = () => { let y = scene._dialogY; scene._dialogs.filter((d) => d.scene).forEach((d) => { d.y = y; y += d.bh + 3; }); };
+  host._dialogY = y0;
+  const layout = () => { let y = host._dialogY; host._dialogs.filter((d) => d.scene).forEach((d) => { d.y = y; y += d.bh + 3; }); };
   layout();
 
   // piccolo fumetto sopra chi parla, per capire subito chi è
@@ -75,9 +78,13 @@ GB.say = function (scene, target, text, ms, opts) {
     scene.events.off('postupdate', follow);
     if (tick.scene) tick.destroy();
     if (target._bubble === c) target._bubble = null;
-    if (scene._dialogs) { scene._dialogs = scene._dialogs.filter((d) => d !== c && d.scene); if (scene.sys.isActive()) layout(); }
+    scene.events.off('shutdown', kill);
+    if (host._dialogs) { host._dialogs = host._dialogs.filter((d) => d !== c && d.scene); if (host.sys.isActive()) layout(); }
   });
   target._bubble = c;
+  // se il livello ricomincia, la striscia sparisce con lui
+  const kill = () => { if (c.scene) c.destroy(); };
+  scene.events.once('shutdown', kill);
 
   // "voce" a bip
   const n = Math.min(6, Math.ceil(String(text).length / 5));
