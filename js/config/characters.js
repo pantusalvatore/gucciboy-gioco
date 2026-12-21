@@ -15,13 +15,13 @@ GB.CHARACTERS = {
       'Pizza, pasta, panettone, ciaœ!',
     ],
     startQuotes: ['Aight, bet!', 'Gang!', 'Si mangia, bro.'],
-    deathQuotes: ['La gamba... sempre la gamba!', 'Ahia, il gesso!', 'Stupido gesso!'],
-    winQuote: 'Anche col gesso, sono il più forte!',
+    deathQuotes: ['La gamba... sempre la gamba!', 'Ahia, la gamba!', 'Stupida gamba rotta!'],
+    winQuote: 'Anche con la gamba rotta, sono il più forte!',
     ballQuote: 'Palla! Gang!',
     giantQuote: 'Sono un armadio, bro!',
     giantEndQuote: 'Uff... di nuovo piccolo.',
     undiesQuote: 'Ridammi i jeans, doc!',
-    checkpointQuote: 'Pausa gesso.',
+    checkpointQuote: 'Pausa gamba.',
   },
 
   helpers: {
@@ -60,7 +60,7 @@ GB.CHARACTERS = {
 
   princess: {
     name: 'Principessa Beppe Ribes',
-    rescued: 'Mio eroe! Anche col gesso!',
+    rescued: 'Mio eroe! Anche con la gamba rotta!',
     captive: 'Aiuto! Il pranzo si fredda!',
   },
 };

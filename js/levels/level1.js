@@ -4,7 +4,7 @@ GB.defineLevel({
   name: 'Il prato fuori casa',
   theme: 'prato',
   music: 'prato',
-  intro: 'Tutorial: salta, schiaccia, non perdere il gesso.',
+  intro: 'Tutorial: salta, schiaccia, occhio alla gamba rotta.',
   snow: true,
   width: 190,
   start: 3,

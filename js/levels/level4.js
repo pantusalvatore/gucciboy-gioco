@@ -4,7 +4,7 @@ GB.defineLevel({
   name: 'La cantina',
   theme: 'cantina',
   music: 'cantina',
-  intro: 'Buio, botti e forchette. Tutti contro il gesso.',
+  intro: 'Buio, botti e forchette. Tutti contro la gamba rotta.',
   width: 240,
   start: 3,
   checkpoint: 127,

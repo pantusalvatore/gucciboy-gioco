@@ -234,7 +234,7 @@ GB.GameScene = class GameScene extends Phaser.Scene {
       const cam = this.cameras.main;
       const vis = this.enemies.getChildren().filter((e) => e.alive && e.x > cam.worldView.x && e.x < cam.worldView.right);
       if (vis.length) {
-        GB.say(this, Phaser.Utils.Array.GetRandom(vis), Phaser.Utils.Array.GetRandom(['Fiuuu!', 'Ahahah!', 'Bei boxer!', 'Ahah, il gesso!']), 1200, { bg: 0xffe0f0 });
+        GB.say(this, Phaser.Utils.Array.GetRandom(vis), Phaser.Utils.Array.GetRandom(['Fiuuu!', 'Ahahah!', 'Bei boxer!', 'Ahah, la gamba rotta!']), 1200, { bg: 0xffe0f0 });
         GB.Sound.play('whistle');
       }
     }

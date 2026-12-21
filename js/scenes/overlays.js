@@ -11,7 +11,7 @@ GB.PauseScene = class PauseScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height, cx = W / 2;
     dim(this, 0.75);
     GB.text(this, cx, 40, 'Pausa', { size: 3, align: 'center' });
-    GB.text(this, cx, 72, 'Il gesso si riposa un attimo.', { align: 'center', color: 0xc9c4b5 });
+    GB.text(this, cx, 72, 'La gamba rotta si riposa un attimo.', { align: 'center', color: 0xc9c4b5 });
     GB.button(this, cx, 108, 'Riprendi', () => this.resumeGame(), { size: 2, width: 170 });
     GB.button(this, cx, 144, 'Ricomincia livello', () => {
       GB.state.checkpoint = false;
@@ -98,7 +98,7 @@ GB.CreditsScene = class CreditsScene extends Phaser.Scene {
     const roll = this.add.container(0, this.botY);
     let y = 0;
     const lines = [GB.CONFIG.TEXT.title + ': ' + GB.CONFIG.TEXT.subtitle, ''].concat(T.credits, ['',
-      'Cast', 'Gucciboy - se stesso, col gesso', 'Principessa Beppe Ribes', 'Rizzu - il fornitore di muscoli',
+      'Cast', 'Gucciboy - se stesso, con la gamba rotta', 'Principessa Beppe Ribes', 'Rizzu - il fornitore di muscoli',
       'Moji il medico - visita a pagamento', 'Pesti e i suoi polpacci', 'Stecozzzz - GNAAA!', GB.CHARACTERS.boss.name, '', 'Fine.']);
     lines.forEach((s) => { roll.add(GB.text(this, cx, y, s, { align: 'center', color: s === 'Cast' ? 0xe8b04a : 0xf2f0e6 })); y += 14; });
     this.roll = roll; this.rollH = y;

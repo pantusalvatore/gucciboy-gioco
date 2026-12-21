@@ -146,13 +146,18 @@ GB.Mover = class Mover extends Phaser.Physics.Arcade.Image {
     scene.physics.add.existing(this);
     scene.movers.add(this);
     this.body.setAllowGravity(false).setImmovable(true);
-    this.body.setSize(48, 8).setOffset(0, 0);
+    this.body.setSize(44, 8).setOffset(2, 1); // si sta in piedi sul bordo della pentola
     this.body.checkCollision.down = this.body.checkCollision.left = this.body.checkCollision.right = false;
     this.ox = x; this.oy = y;
     this.rx = m.dx * 16; this.ry = m.dy * 16;
     this.speed = m.speed;
     this.dirX = this.rx ? 1 : 0; this.dirY = this.ry ? 1 : 0;
     this.setDepth(4);
+    // vapore che sale dalla pentola
+    this.steam = scene.add.particles(0, 0, 'dot', {
+      follow: this, followOffset: { x: 0, y: -10 }, x: { min: -14, max: 14 },
+      lifespan: 900, speedY: { min: -26, max: -14 }, scale: { start: 1.2, end: 0.2 }, alpha: { start: 0.6, end: 0 }, frequency: 220,
+    }).setDepth(3);
   }
   tick() {
     if (this.rx) {

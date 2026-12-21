@@ -108,8 +108,8 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
     s.physics.add.collider(s.player, this.wall);
     s.physics.add.collider(s.enemies, this.wall);
     GB.Sound.music('boss');
-    GB.say(s, this, this.phase === 0 ? this.Q.intro : this.phase === 1 ? this.Q.phase2 : this.Q.phase3, 2200, { bg: 0xffe0e0 });
-    s.time.delayedCall(2300, () => GB.say(s, this.beppe, GB.CHARACTERS.princess.captive, 2000, { bg: 0xffe0f0 }));
+    GB.say(s, this, this.phase === 0 ? this.Q.intro : this.phase === 1 ? this.Q.phase2 : this.Q.phase3, 2200, { bg: 0xffe0e0, pause: true });
+    s.time.delayedCall(2300, () => GB.say(s, this.beppe, GB.CHARACTERS.princess.captive, 2000, { bg: 0xffe0f0, pause: true }));
     this.nextAttack = s.time.now + 1800;
     if (this.phase === 2) this.revealInfinite();
   }
@@ -198,7 +198,7 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
       this.busy = true;
       s.cameras.main.shake(300, 0.012);
       this.body.setVelocityY(-300);
-      GB.say(s, this, this.phase === 1 ? this.Q.phase2 : this.Q.phase3, 2200, { bg: 0xffe0e0 });
+      GB.say(s, this, this.phase === 1 ? this.Q.phase2 : this.Q.phase3, 2200, { bg: 0xffe0e0, pause: true });
       s.time.delayedCall(700, () => this.applyPhaseLook());
       s.time.delayedCall(1300, () => { this.busy = false; this.nextAttack = s.time.now + 800; });
     }
@@ -212,7 +212,7 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
     GB.Sound.play('flag');
     s.hazards.getChildren().slice().forEach((h) => h.destroy());
     if (this.stink) this.stink.stop();
-    GB.say(s, this, this.Q.defeat, 1800, { bg: 0xffe0e0 });
+    GB.say(s, this, this.Q.defeat, 1800, { bg: 0xffe0e0, pause: true });
     this.setFrame(2);
     s.time.delayedCall(1200, () => {
       this.body.checkCollision.none = true;
@@ -225,7 +225,7 @@ GB.Boss = class Boss extends Phaser.Physics.Arcade.Sprite {
       this.beppe.play('beppe_cheer');
       s.tweens.add({ targets: this.beppe, x: s.player.x + 20, duration: 1200, delay: 500 });
       s.player.frozen = true;
-      GB.say(s, this.beppe, GB.CHARACTERS.princess.rescued, 2500, { bg: 0xffe0f0 });
+      GB.say(s, this.beppe, GB.CHARACTERS.princess.rescued, 2500, { bg: 0xffe0f0, pause: true });
     });
     s.time.delayedCall(4600, () => GB.say(s, s.player, GB.CHARACTERS.player.winQuote, 2200));
     s.time.delayedCall(7000, () => {

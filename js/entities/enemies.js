@@ -146,7 +146,7 @@ GB.Pesti = class Pesti extends GB.Enemy {
       if (!this.announced) {
         this.announced = true;
         GB.Sound.play('pesti');
-        GB.say(this.scene, this, this.cfg.quote, 1500, { bg: 0xffe0e0 });
+        GB.say(this.scene, this, this.cfg.quote, 1500, { bg: 0xffe0e0, pause: true });
       }
     }
     if (this.chasing && (Math.abs(dx) > 340 || player.dead)) this.chasing = false;

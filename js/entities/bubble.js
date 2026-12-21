@@ -1,6 +1,9 @@
-// Dialoghi: una striscia fissa IN ALTO sullo schermo con il nome di chi parla,
-// così le dita sui comandi non coprono mai le battute.
-// Sopra al personaggio che parla compare solo un piccolo fumetto "...".
+// Dialoghi: UNA striscia alla volta, fissa IN ALTO, con il nome di chi parla.
+// Sopra al personaggio che parla compare un piccolo fumetto "...".
+//
+// Con { pause: true } (personaggi incontrati: aiutanti, boss, Beppe, Pesti…)
+// il gioco si ferma per il tempo di lettura e poi riparte da solo
+// (toccando lo schermo si va avanti prima). Le battute di Gucciboy non fermano il gioco.
 window.GB = window.GB || {};
 
 // Nome di chi parla, ricavato dalla grafica del personaggio.
@@ -21,9 +24,21 @@ GB.speakerName = function (target) {
 GB.say = function (scene, target, text, ms, opts) {
   opts = opts || {};
   if (!target || !target.scene) return null;
-  const W = scene.scale.width;
   const inGame = scene.sys.settings.key === 'Game';
-  // In gioco la striscia sta a destra dei contatori (vite e panettoni); altrove occupa tutta la larghezza.
+  // In gioco la striscia sta nella scena dei contatori: non è ingrandita dallo zoom e resta attiva col gioco in pausa.
+  const ui = inGame && scene.scene.get('UI');
+  const host = ui && ui.sys.isActive() ? ui : scene;
+  const pause = !!opts.pause && host !== scene;
+
+  // Una battuta alla volta: quelle che fermano il gioco hanno la precedenza e si mettono in fila.
+  const cur = host._dlg && host._dlg.c.scene ? host._dlg : null;
+  if (cur && cur.pause) {
+    if (pause) (host._dlgQueue = host._dlgQueue || []).push([scene, target, text, ms, opts]);
+    return null;
+  }
+  if (cur) cur.c.destroy();
+
+  const W = host.scale.width;
   const bossBar = inGame && scene.boss && scene.boss.active2;
   let x0 = inGame ? 158 : 6, x1 = inGame ? W - 70 : W - 6, y0 = bossBar ? 30 : 4;
   // schermi stretti: la striscia scende sotto i pulsanti in alto e si allarga
@@ -31,32 +46,23 @@ GB.say = function (scene, target, text, ms, opts) {
   const name = opts.name || GB.speakerName(target);
   const maxW = Math.min(300, x1 - x0) - 12;
 
-  const nameT = name ? GB.text(inGame && scene.scene.get('UI').sys.isActive() ? scene.scene.get('UI') : scene, 0, 0, name + ':', { color: opts.nameColor || 0xffd24a }) : null;
-  const txt = GB.text(inGame && scene.scene.get('UI').sys.isActive() ? scene.scene.get('UI') : scene, 0, 0, text, { maxWidth: maxW });
+  const nameT = name ? GB.text(host, 0, 0, name + ':', { color: opts.nameColor || 0xffd24a }) : null;
+  const txt = GB.text(host, 0, 0, text, { maxWidth: maxW });
+  const hint = pause ? GB.text(host, 0, 0, 'tocca per continuare', { color: 0x9aa3c7 }) : null;
   const pad = 5;
   const nameH = nameT ? Math.ceil(nameT.height) + 2 : 0;
-  const w = Math.max(nameT ? nameT.width : 0, txt.width) + pad * 2, h = nameH + Math.ceil(txt.height) + pad * 2;
-  // in gioco la striscia sta nella scena dei contatori, che non è ingrandita dallo zoom
-  const ui = inGame && scene.scene.get('UI');
-  const host = ui && ui.sys.isActive() ? ui : scene;
+  const hintH = hint ? Math.ceil(hint.height) + 2 : 0;
+  const w = Math.max(nameT ? nameT.width : 0, txt.width, hint ? hint.width : 0) + pad * 2;
+  const h = nameH + Math.ceil(txt.height) + hintH + pad * 2;
   const g = host.add.graphics();
   g.fillStyle(0x1a1020, 1).fillRoundedRect(-1, -1, w + 2, h + 2, 5);
-  g.fillStyle(0x14162e, 0.92).fillRoundedRect(0, 0, w, h, 4);
+  g.fillStyle(0x14162e, 0.94).fillRoundedRect(0, 0, w, h, 4);
   g.fillStyle(opts.bg || 0xffffff, 1).fillRect(0, 3, 2, h - 6); // bordino colorato per personaggio
   if (nameT) nameT.setPosition(pad, pad);
   txt.setPosition(pad, pad + nameH);
-  const parts = nameT ? [g, nameT, txt] : [g, txt];
+  if (hint) hint.setPosition(w - pad - hint.width, pad + nameH + Math.ceil(txt.height) + 2);
+  const parts = [g, nameT, txt, hint].filter(Boolean);
   const c = host.add.container(Math.round((x0 + x1) / 2 - w / 2), y0, parts).setDepth(200).setScrollFactor(0);
-  c.bh = h;
-
-  // Più battute insieme si impilano (massimo 2 visibili).
-  const list = host._dialogs = (host._dialogs || []).filter((d) => d.scene);
-  if (target._bubble && target._bubble.scene) target._bubble.destroy();
-  list.push(c);
-  while (list.length > 2) list.shift().destroy();
-  host._dialogY = y0;
-  const layout = () => { let y = host._dialogY; host._dialogs.filter((d) => d.scene).forEach((d) => { d.y = y; y += d.bh + 3; }); };
-  layout();
 
   // piccolo fumetto sopra chi parla, per capire subito chi è
   const tick = scene.add.container(0, 0).setDepth(60);
@@ -74,23 +80,41 @@ GB.say = function (scene, target, text, ms, opts) {
   follow();
   scene.events.on('postupdate', follow);
 
+  const state = { c, pause };
+  host._dlg = state;
+  // se il livello ricomincia, la striscia sparisce con lui
+  const kill = () => { host._dlgQueue = []; if (c.scene) c.destroy(); };
+  scene.events.once('shutdown', kill);
+
   c.once('destroy', () => {
     scene.events.off('postupdate', follow);
-    if (tick.scene) tick.destroy();
-    if (target._bubble === c) target._bubble = null;
     scene.events.off('shutdown', kill);
-    if (host._dialogs) { host._dialogs = host._dialogs.filter((d) => d !== c && d.scene); if (host.sys.isActive()) layout(); }
+    if (tick.scene) tick.destroy();
+    if (host._dlg === state) host._dlg = null;
+    if (!pause) return;
+    // fine della battuta: il gioco riparte (se non è aperto il menu di pausa) e passa alla prossima in fila
+    if (scene.sys.isPaused() && !scene.scene.isActive('Pause')) scene.scene.resume();
+    const next = (host._dlgQueue || []).shift();
+    if (next && next[0].sys.isActive()) GB.say.apply(null, next);
   });
-  target._bubble = c;
-  // se il livello ricomincia, la striscia sparisce con lui
-  const kill = () => { if (c.scene) c.destroy(); };
-  scene.events.once('shutdown', kill);
 
   // "voce" a bip
   const n = Math.min(6, Math.ceil(String(text).length / 5));
-  for (let i = 0; i < n; i++) scene.time.delayedCall(i * 55, () => GB.Sound.play('blip'));
-  // tempo di lettura: almeno quanto richiesto, di più per le frasi lunghe
-  const dur = Math.max(ms || 1800, 900 + String(text).length * 55);
-  scene.time.delayedCall(dur, () => { if (c.scene) c.destroy(); });
+  for (let i = 0; i < n; i++) host.time.delayedCall(i * 55, () => GB.Sound.play('blip'));
+
+  if (pause) {
+    // il gioco si ferma per il tempo di lettura; un tocco fa andare avanti prima
+    scene.scene.pause();
+    const dur = Math.max(ms || 1800, 1400 + String(text).length * 60);
+    host.time.delayedCall(dur, () => { if (c.scene) c.destroy(); });
+    host.time.delayedCall(400, () => {
+      if (!c.scene) return;
+      host.input.once('pointerdown', () => { if (c.scene) c.destroy(); });
+      if (host.input.keyboard) host.input.keyboard.once('keydown', () => { if (c.scene) c.destroy(); });
+    });
+  } else {
+    const dur = Math.max(ms || 1800, 900 + String(text).length * 55);
+    scene.time.delayedCall(dur, () => { if (c.scene) c.destroy(); });
+  }
   return c;
 };

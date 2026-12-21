@@ -48,7 +48,7 @@ GB.CONFIG = {
     dedicationSub: 'Con affetto, dai tuoi amici',
     credits: [
       'Un gioco fatto a mano per Gucciboy',
-      'Grafica, musica e gesso: originali',
+      'Grafica, musica e gamba rotta: originali',
       'Nessuna gamba è stata maltrattata',
       '(tranne una)',
     ],

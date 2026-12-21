@@ -149,8 +149,20 @@ GB.THEMES = {
     }, 2);
     canvas(scene, 'secret', 16, 16, (ctx) => { R(ctx, '#f1c232', 0, 0, 16, 16); R(ctx, '#c99a2e', 2, 2, 12, 12); R(ctx, '#f1c232', 6, 4, 4, 8); });
     // Forchette (trappola)
+    // Forchette piantate per terra: argento con contorno scuro, punte in alto
     canvas(scene, 'spike', 16, 16, (ctx) => {
-      for (let i = 0; i < 2; i++) { const x = 1 + i * 8; R(ctx, '#d7dbe0', x, 2, 1, 6); R(ctx, '#d7dbe0', x + 2, 2, 1, 6); R(ctx, '#d7dbe0', x + 4, 2, 1, 6); R(ctx, '#d7dbe0', x, 7, 5, 2); R(ctx, '#a7abb0', x + 2, 9, 1, 7); R(ctx, '#ffffff', x, 2, 1, 1); }
+      const O = '#1a1020', S = '#eef1f5', D = '#9aa0a8';
+      [1, 9].forEach((x) => {
+        // contorno
+        R(ctx, O, x - 1, 0, 7, 9); R(ctx, O, x + 1, 8, 3, 8);
+        // tre punte
+        [0, 2, 4].forEach((dx) => { R(ctx, S, x + dx, 1, 1, 6); R(ctx, '#ffffff', x + dx, 1, 1, 1); });
+        R(ctx, O, x + 1, 1, 1, 5); R(ctx, O, x + 3, 1, 1, 5);
+        // base delle punte e manico
+        R(ctx, S, x, 6, 5, 2); R(ctx, D, x, 7, 5, 1);
+        R(ctx, S, x + 2, 8, 1, 7); R(ctx, D, x + 2, 12, 1, 3);
+      });
+      R(ctx, '#b3202a', 0, 15, 16, 1); // tovaglietta rossa sotto
     });
     // Checkpoint: alberello che si accende
     canvas(scene, 'checkpoint', 16, 32, (ctx, f) => {
@@ -166,8 +178,23 @@ GB.THEMES = {
       const t = GB.THEMES[n];
       canvas(scene, 'oneway_' + n, 16, 8, (ctx) => { R(ctx, t.plat, 0, 0, 16, 5); R(ctx, 'rgba(255,255,255,.3)', 0, 0, 16, 1); R(ctx, 'rgba(0,0,0,.35)', 0, 4, 16, 1); if (n === 'salotto' || n === 'sala') { R(ctx, '#f2f0e6', 0, 0, 16, 3); R(ctx, '#d12a2a', 0, 3, 16, 2); } });
     });
-    canvas(scene, 'mover', 48, 14, (ctx) => {
-      R(ctx, '#6c6c7a', 0, 0, 48, 3); R(ctx, '#d7dbe0', 1, 3, 46, 9); R(ctx, '#a7a7b5', 1, 10, 46, 2); R(ctx, '#2a2a2a', -1, 4, 3, 4); R(ctx, '#2a2a2a', 46, 4, 3, 4); R(ctx, '#ffffff', 4, 4, 10, 1);
+    // Pentola che si muove: ci si sale sopra. Vista un po' dall'alto: si vede il ragù dentro.
+    canvas(scene, 'mover', 48, 22, (ctx) => {
+      const O = '#1a1020';
+      const ell = (cx, cy, rx, ry, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
+      // manici
+      R(ctx, O, 0, 6, 6, 6); R(ctx, '#3a3a40', 1, 7, 4, 4); R(ctx, O, 2, 8, 2, 2);
+      R(ctx, O, 42, 6, 6, 6); R(ctx, '#3a3a40', 43, 7, 4, 4); R(ctx, O, 44, 8, 2, 2);
+      // corpo con il fondo arrotondato
+      R(ctx, O, 4, 4, 40, 15); ell(24, 18, 20, 4, O);
+      R(ctx, '#c62f2f', 5, 4, 38, 14); ell(24, 17, 19, 3.2, '#c62f2f');
+      R(ctx, '#8e1a1a', 5, 15, 38, 2); ell(24, 17.5, 18, 2.5, '#8e1a1a');
+      R(ctx, '#ffffff', 8, 8, 2, 7); R(ctx, '#ffffff', 11, 8, 1, 4); // riflesso
+      // bocca della pentola: bordo argento e ragù che bolle
+      ell(24, 4, 21.5, 4.2, O);
+      ell(24, 4, 20.5, 3.5, '#e6e9ee');
+      ell(24, 4.4, 18, 2.4, '#7a1a10');
+      [[14, 4], [22, 5], [30, 4], [36, 5]].forEach(([x, y]) => R(ctx, '#d0502e', x, y, 2, 1));
     });
     // Onda sonora dell'urlo
     canvas(scene, 'wave', 14, 24, (ctx, f) => {

@@ -5,7 +5,7 @@ GB.STORY = [
   { sprite: 'player', text: '24 dicembre. La tavola è apparecchiata, il ragù sobbolle dalle sei del mattino.' },
   { sprite: 'beppe', text: 'Ma la principessa Beppe Ribes (sì, è un maschio col vestito: lunga storia) è stato rapito!' },
   { sprite: 'boss', text: 'Il colpevole? Lil Gioielliere, che vuole rovinare il pranzo della vigilia a tutti.' },
-  { sprite: 'player', frame: 3, text: 'Gucciboy ha una gamba ingessata. Ma il pranzo non aspetta nessuno.', quote: 'Aight, bet!' },
+  { sprite: 'player', frame: 3, text: 'Gucciboy ha una gamba rotta. Ma il pranzo non aspetta nessuno.', quote: 'Aight, bet!' },
 ];
 
 GB.StoryScene = class StoryScene extends Phaser.Scene {
