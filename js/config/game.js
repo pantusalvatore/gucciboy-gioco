@@ -8,6 +8,7 @@ GB.CONFIG = {
   VIEW_H: 240,       // altezza interna del gioco in pixel (15 tile)
   ROWS: 15,
   GRAVITY: 900,
+  BAR: 30,            // altezza della barra in alto (contatori e dialoghi), fuori dal campo di gioco
   ZOOM: 1.3,          // ingrandimento della telecamera in gioco (personaggi e oggetti più grandi)
   DEBUG: false,
 

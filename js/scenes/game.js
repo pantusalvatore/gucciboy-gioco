@@ -15,12 +15,18 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     this.over = false;
     this.won = false;
     // la scena viene riusata tra un livello e l'altro: azzera tutto
-    this.boss = null; this.headHit = null; this.goalX = null; this.flag = null; this.cpSprite = null; this.infiniteBlocks = [];
+    this.boss = null; this.inputLock = false;
+    this.shadowG = this.add.graphics().setDepth(2); this.headHit = null; this.goalX = null; this.flag = null; this.cpSprite = null; this.infiniteBlocks = [];
     this.levelBottom = GB.CONFIG.VIEW_H + 24;
     this.physics.world.setBounds(0, -200, lv.pixelW, GB.CONFIG.VIEW_H + 400, true, true, false, false);
 
     // Sfondo con parallasse
     this.bg = this.add.tileSprite(0, 0, this.scale.width, GB.CONFIG.VIEW_H, 'bg_' + def.theme).setOrigin(0).setScrollFactor(0).setDepth(-10);
+    // lo sfondo non si ingrandisce con lo zoom: riempie esattamente il campo di gioco sotto la barra
+    {
+      const z = GB.CONFIG.ZOOM || 1, cw = this.scale.width, ch = this.scale.height - GB.CONFIG.BAR;
+      this.bg.setScale(1 / z, ch / GB.CONFIG.VIEW_H / z).setPosition(cw / 2 - cw / (2 * z), ch / 2 - ch / (2 * z));
+    }
 
     // Tilemap
     const map = this.make.tilemap({ data: lv.grid, tileWidth: T, tileHeight: T });
@@ -123,6 +129,8 @@ GB.GameScene = class GameScene extends Phaser.Scene {
 
     // Telecamera
     const cam = this.cameras.main;
+    // il campo di gioco comincia sotto la barra in alto
+    cam.setViewport(0, GB.CONFIG.BAR, this.scale.width, this.scale.height - GB.CONFIG.BAR);
     cam.setBounds(0, 0, lv.pixelW, GB.CONFIG.VIEW_H);
     cam.setZoom(GB.CONFIG.ZOOM || 1);
     cam.startFollow(P, true, 0.15, 0.12, 0, 0);
@@ -162,9 +170,9 @@ GB.GameScene = class GameScene extends Phaser.Scene {
   showIntro() {
     const cam = this.cameras.main;
     const cx = cam.width / 2;
-    const title = GB.text(this, cx, 70, 'Livello ' + this.def.id, { size: 1, align: 'center', color: 0xe8b04a }).setScrollFactor(0).setDepth(80);
-    const name = GB.text(this, cx, 84, this.def.name, { size: 2, align: 'center' }).setScrollFactor(0).setDepth(80);
-    const sub = GB.text(this, cx, 108, this.def.intro || '', { size: 1, align: 'center', color: 0xc9c4b5 }).setScrollFactor(0).setDepth(80);
+    const title = GB.text(this, cx, 40, 'Livello ' + this.def.id, { size: 1, align: 'center', color: 0xe8b04a }).setScrollFactor(0).setDepth(80);
+    const name = GB.text(this, cx, 54, this.def.name, { size: 2, align: 'center' }).setScrollFactor(0).setDepth(80);
+    const sub = GB.text(this, cx, 78, this.def.intro || '', { size: 1, align: 'center', color: 0xc9c4b5 }).setScrollFactor(0).setDepth(80);
     const parts = [title, name, sub];
     if (this.st.checkpoint) { name.setText(GB.txt('Si riparte!')); sub.setText(GB.txt('Vite: ' + this.st.lives)); }
     this.tweens.add({ targets: parts, alpha: 0, delay: 1800, duration: 500, onComplete: () => parts.forEach((p) => p.destroy()) });
@@ -185,6 +193,12 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     };
     if (GB.forceControls) Object.assign(c, GB.forceControls); // test automatici
     this.prevJump = jump; this.prevThrow = thr;
+    // dopo un dialogo i comandi ripartono solo quando si sono staccate le dita:
+    // il tocco per chiudere il dialogo non deve diventare un salto
+    if (this.inputLock) {
+      if (c.left || c.right || c.jump || thr) return { left: false, right: false, jump: false, jumpPressed: false, throwPressed: false };
+      this.inputLock = false;
+    }
     return c;
   }
 
@@ -206,6 +220,16 @@ GB.GameScene = class GameScene extends Phaser.Scene {
     this.movers.getChildren().forEach((m) => m.tick(time, dt));
     this.helpers.forEach((h) => h.tick(P, time));
     if (this.boss) this.boss.tick(time, dt, P);
+
+    // Ombre morbide sotto chi tocca terra
+    const sg = this.shadowG; sg.clear();
+    const shadow = (o) => {
+      if (!o || !o.active || !o.body || !o.visible) return;
+      if (!(o.body.blocked.down || o.body.touching.down)) return;
+      sg.fillStyle(0x000000, 0.28).fillEllipse(o.x, o.body.bottom, Math.max(10, o.body.width * 1.3), 4);
+    };
+    shadow(P); this.enemies.getChildren().forEach(shadow); this.helpers.forEach(shadow);
+    if (this.boss) { shadow(this.boss); shadow(this.boss.beppe); }
 
     // Parallasse
     this.bg.tilePositionX = this.cameras.main.scrollX * 0.3;

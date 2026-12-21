@@ -54,13 +54,13 @@ GB.CHARACTERS = {
       phase2: 'Sei un molle del c***o!',
       phase3: 'Sentivo puzza di sfigato!',
       hit: ['Schifoso comasco!', 'Sei un molle del c***o!', 'LECCO ALE, LECCO ALE, LECCO ALEEE!', 'Sentivo puzza di sfigato!', 'Sono troppo responsabile!'],
-      defeat: 'Va bene... salto il dolce.',
+      defeat: 'Va bene... a Mendrisio ci torno da solo.',
     },
   },
 
   princess: {
     name: 'Principessa Beppe Ribes',
-    rescued: 'Mio eroe! Anche con la gamba rotta!',
-    captive: 'Aiuto! Il pranzo si fredda!',
+    rescued: 'Mio eroe! Niente Mendrisio, si torna a pranzo!',
+    captive: 'Aiuto! Non voglio andare a Mendrisio!',
   },
 };

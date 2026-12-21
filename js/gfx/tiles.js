@@ -26,20 +26,56 @@ GB.THEMES = {
   }
   const R = (ctx, c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
 
+  // grana: piccole variazioni di colore pixel per pixel, come un materiale vero
+  function grain(ctx, w, h, amt, seed) {
+    const r = rng(seed), img = ctx.getImageData(0, 0, w, h), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      const f = 1 + (r() - 0.5) * amt;
+      d[i] = Math.min(255, d[i] * f); d[i + 1] = Math.min(255, d[i + 1] * f); d[i + 2] = Math.min(255, d[i + 2] * f);
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
   function tileset(scene, name, t) {
-    const DARK = 'rgba(26,16,32,0.55)', LIGHT = 'rgba(255,255,255,0.28)';
-    canvas(scene, 'tiles_' + name, 16, 16, (ctx, f) => {
+    const DARK = 'rgba(26,16,32,0.45)', LIGHT = 'rgba(255,255,255,0.22)';
+    const key = 'tiles_' + name;
+    if (scene.textures.exists(key)) return;
+    const tex = scene.textures.createCanvas(key, 16 * 4, 16);
+    const full = tex.getContext();
+    for (let f = 0; f < 4; f++) {
+      const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16;
+      const ctx = cv.getContext('2d');
+      const r = rng(f * 131 + name.length * 7);
       if (f === 0 || f === 1) {
-        // terreno a blocchi: fughe scure e luce in alto a sinistra
         R(ctx, t.fill, 0, 0, 16, 16);
-        [[0, 0, 16, 8], [-8, 8, 16, 8], [8, 8, 16, 8]].forEach(([x, y, w, h]) => {
-          R(ctx, t.fill2, x, y + h - 1, w, 1); R(ctx, t.fill2, x + w - 1, y, 1, h);
-          R(ctx, LIGHT, x + 1, y, w - 2, 1); R(ctx, LIGHT, x, y + 1, 1, h - 2);
-        });
+        if (name === 'prato') {
+          // terra con sassolini
+          for (let i = 0; i < 7; i++) { const x = Math.floor(r() * 14), y = Math.floor(r() * 14); R(ctx, t.fill2, x, y + 1, 2, 1); R(ctx, '#c9a27a', x, y, 2, 1); }
+          for (let i = 0; i < 6; i++) R(ctx, t.fill2, Math.floor(r() * 16), Math.floor(r() * 16), 1, 1);
+        } else if (name === 'cucina') {
+          // piastrelle lucide con le fughe
+          R(ctx, '#9aa3ad', 0, 7, 16, 1); R(ctx, '#9aa3ad', 7, 0, 1, 16); R(ctx, '#9aa3ad', 15, 0, 1, 16); R(ctx, '#9aa3ad', 0, 15, 16, 1);
+          [[0, 0], [8, 0], [0, 8], [8, 8]].forEach(([x, y]) => { R(ctx, LIGHT, x + 1, y, 5, 1); R(ctx, LIGHT, x, y + 1, 1, 4); });
+        } else if (name === 'salotto') {
+          // parquet: assi di legno con venature
+          [0, 4, 8, 12].forEach((y, i) => { R(ctx, t.fill2, 0, y + 3, 16, 1); R(ctx, t.fill2, (i * 5) % 16, y, 1, 3); R(ctx, 'rgba(0,0,0,0.12)', (i * 7 + 3) % 14, y + 1, 3, 1); R(ctx, LIGHT, 0, y, 16, 1); });
+        } else if (name === 'cantina') {
+          // pietra grezza
+          [[0, 0, 9, 7], [9, 0, 7, 7], [0, 7, 5, 9], [5, 7, 11, 9]].forEach(([x, y, w, h]) => { R(ctx, t.fill2, x + w - 1, y, 1, h); R(ctx, t.fill2, x, y + h - 1, w, 1); R(ctx, LIGHT, x, y, w - 1, 1); });
+        } else {
+          // marmo con venature
+          for (let i = 0; i < 3; i++) { let x = Math.floor(r() * 16); for (let y = 0; y < 16; y++) { x += Math.floor(r() * 3) - 1; R(ctx, t.fill2, x, y, 1, 1); } }
+        }
       }
       if (f === 0) {
-        if (name === 'prato') { R(ctx, t.top2, 0, 0, 16, 6); R(ctx, '#2c8a2a', 0, 5, 16, 1); R(ctx, t.top, 0, 0, 16, 3); for (let x = 0; x < 16; x += 4) R(ctx, t.top, x + 1, 3, 2, 1 + (x % 8 ? 1 : 0)); }
-        else if (name === 'cucina') { for (let x = 0; x < 16; x += 4) R(ctx, (x / 4) % 2 ? t.top2 : t.top, x, 0, 4, 4); R(ctx, '#555', 0, 4, 16, 1); }
+        if (name === 'prato') {
+          // erba con fili e neve sopra
+          R(ctx, t.top2, 0, 0, 16, 6); R(ctx, '#2c8a2a', 0, 5, 16, 1);
+          for (let x = 0; x < 16; x++) R(ctx, x % 3 ? '#4fc24a' : '#2c8a2a', x, 4 + (x % 2), 1, 2);
+          R(ctx, t.top, 0, 0, 16, 3); for (let x = 0; x < 16; x += 4) R(ctx, t.top, x + 1, 3, 2, 1 + (x % 8 ? 1 : 0));
+          R(ctx, '#dbe6f5', 0, 2, 16, 1);
+        } else if (name === 'cucina') { for (let x = 0; x < 16; x += 4) R(ctx, (x / 4) % 2 ? t.top2 : t.top, x, 0, 4, 4); R(ctx, '#555', 0, 4, 16, 1); R(ctx, LIGHT, 0, 0, 16, 1); }
         else if (name === 'salotto') { R(ctx, t.top, 0, 0, 16, 5); R(ctx, t.top2, 0, 5, 16, 1); R(ctx, t.top2, 7, 0, 1, 5); R(ctx, LIGHT, 0, 0, 16, 1); }
         else if (name === 'cantina') { R(ctx, t.top, 0, 0, 16, 5); R(ctx, t.top2, 3, 1, 4, 2); R(ctx, t.top2, 10, 2, 3, 2); R(ctx, LIGHT, 0, 0, 16, 1); }
         else { R(ctx, t.top, 0, 0, 16, 5); R(ctx, t.top2, 0, 4, 16, 1); for (let x = 1; x < 16; x += 5) R(ctx, t.top2, x, 1, 2, 2); }
@@ -47,19 +83,35 @@ GB.THEMES = {
       }
       if (f === 2) { // mattone fisso
         R(ctx, t.brick2, 0, 0, 16, 16); R(ctx, t.brick, 1, 1, 14, 6); R(ctx, t.brick, 0, 9, 7, 6); R(ctx, t.brick, 9, 9, 7, 6);
-        R(ctx, LIGHT, 1, 1, 14, 1);
+        R(ctx, LIGHT, 1, 1, 14, 1); R(ctx, LIGHT, 0, 9, 7, 1); R(ctx, LIGHT, 9, 9, 7, 1);
       }
       if (f === 3) { // blocco a rilievo (pilastri)
         R(ctx, '#1a1020', 0, 0, 16, 16); R(ctx, t.fill2, 1, 1, 14, 14); R(ctx, t.fill, 1, 1, 13, 13);
         R(ctx, LIGHT, 1, 1, 13, 2); R(ctx, LIGHT, 1, 1, 2, 13);
         R(ctx, DARK, 3, 3, 2, 2); R(ctx, DARK, 11, 3, 2, 2); R(ctx, DARK, 3, 11, 2, 2); R(ctx, DARK, 11, 11, 2, 2);
       }
-    }, 4);
+      grain(ctx, 16, 16, name === 'cucina' ? 0.05 : 0.16, f * 17 + name.length);
+      full.drawImage(cv, f * 16, 0);
+      tex.add(f, 0, f * 16, 0, 16, 16);
+    }
+    tex.refresh();
   }
 
   function background(scene, name, t) {
     const W = 384, H = 240;
     canvas(scene, 'bg_' + name, W, H, (ctx) => {
+      drawBackground(ctx, name, t, W, H);
+      // luce: gli interni sono più scuri in alto e ai lati, l'esterno ha una luce calda morbida
+      const lg = ctx.createRadialGradient(W / 2, H * 0.45, 40, W / 2, H * 0.45, W * 0.75);
+      lg.addColorStop(0, name === 'prato' ? 'rgba(255,248,220,0.10)' : 'rgba(255,220,160,0.12)');
+      lg.addColorStop(1, name === 'prato' ? 'rgba(0,0,40,0.10)' : 'rgba(20,8,0,0.35)');
+      ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+      grain(ctx, W, H, 0.06, name.length * 13);
+    });
+  }
+
+  function drawBackground(ctx, name, t, W, H) {
+    {
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, t.sky[0]); g.addColorStop(1, t.sky[1]);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -73,6 +125,12 @@ GB.THEMES = {
           });
         };
         cloud(40, 40, 1); cloud(200, 24, 0.8); cloud(310, 56, 1.1);
+        // montagne lontane, azzurrine per la foschia
+        const mount = (x0, w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x0, 200); ctx.lineTo(x0 + w / 2, 200 - h); ctx.lineTo(x0 + w, 200); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.moveTo(x0 + w / 2 - w * 0.12, 200 - h * 0.76); ctx.lineTo(x0 + w / 2, 200 - h); ctx.lineTo(x0 + w / 2 + w * 0.12, 200 - h * 0.76); ctx.fill(); };
+        [[-60, 200, 80], [90, 240, 105], [260, 220, 75], [324, 200, 80]].forEach(([x, w, h]) => mount(x, w, h, '#a7c4e2'));
+        const haze = ctx.createLinearGradient(0, 80, 0, 200); haze.addColorStop(0, 'rgba(191,230,255,0)'); haze.addColorStop(1, 'rgba(220,240,255,0.75)');
+        ctx.fillStyle = haze; ctx.fillRect(0, 80, W, 120);
         // colline innevate con contorno
         const hill = (cx0, w, h, col) => [cx0 - W, cx0, cx0 + W].forEach((cx) => {
           ctx.fillStyle = '#1a1020'; ctx.beginPath(); ctx.ellipse(cx, 200, w + 1, h + 1, 0, Math.PI, 0); ctx.fill();
@@ -117,7 +175,7 @@ GB.THEMES = {
         R(ctx, '#f2f0e6', 0, 168, W, 10); R(ctx, '#c9c4b5', 0, 178, W, 3); R(ctx, '#5e3a17', 0, 181, W, 59);
         for (let x = 10; x < W; x += 48) { R(ctx, '#ffffff', x, 160, 16, 6); R(ctx, '#e8b04a', x + 22, 154, 3, 12); R(ctx, '#7d2440', x + 30, 152, 5, 14); }
       }
-    });
+    }
   }
 
   GB.generateTiles = function (scene) {

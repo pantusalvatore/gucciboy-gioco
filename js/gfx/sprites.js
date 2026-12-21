@@ -8,9 +8,9 @@ window.GB = window.GB || {};
 GB.OUTLINE = '#1a1020';
 
 GB.PAL = {
-  k: '#2a1d17', K: '#6b4226', o: '#ee7a2c', O: '#b8501a',
-  s: '#f2c9a5', S: '#d9a07c', e: '#1a1020', W: '#ffffff', m: '#8a2c2c',
-  h: '#1e7a3c', H: '#145228', c: '#f1c232', j: '#2b3d6b', l: '#2b3d6b', L: '#1e2b4d',
+  k: '#2e211b', K: '#6b4226', o: '#ee7a2c', O: '#b8501a',
+  s: '#eec3a0', S: '#c98f6b', e: '#1a1020', W: '#ffffff', m: '#8a2c2c',
+  h: '#2f7a46', H: '#1d4f2e', c: '#e0b43a', j: '#34507e', l: '#34507e', L: '#22365a',
   w: '#f7f5ee', g: '#c9c4b5', r: '#d12a2a', R: '#8e1a1a', n: '#e8e8e8', N: '#333333',
   b: '#3a6ea5', B: '#24476e', y: '#f5d76e', Y: '#c99a2e', p: '#f49ac2', P: '#c86494',
   v: '#5a1a2e', V: '#7d2440', G: '#2d6a3e', D: '#1b4027', t: '#9a6630', T: '#5e3a17',
@@ -537,6 +537,25 @@ GB.generateSprites = function (scene) {
           ctx.fillRect(fi * w + x, y, 1, 1);
         }
       });
+      // volume: luce dall'alto a sinistra, ombra in basso a destra (look più realistico)
+      if (def.shade !== false) {
+        const img = ctx.getImageData(fi * w, 0, w, h), d = img.data;
+        const A = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0;
+        const out = new Uint8ClampedArray(d);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          if (!d[i + 3]) continue;
+          let f = 1 + 0.10 - 0.22 * (y / h);           // più chiaro in alto, più scuro in basso
+          if (!A(x, y - 1)) f += 0.16;                   // bordo illuminato
+          if (!A(x - 1, y)) f += 0.07;
+          if (!A(x, y + 1)) f -= 0.18;                   // bordo in ombra
+          if (!A(x + 1, y)) f -= 0.10;
+          if (!A(x, y - 2) && A(x, y - 1)) f += 0.05;    // luce morbida sotto il bordo
+          for (let k = 0; k < 3; k++) out[i + k] = Math.max(0, Math.min(255, d[i + k] * f + (f > 1 ? 10 * (f - 1) : 0)));
+        }
+        img.data.set(out);
+        ctx.putImageData(img, fi * w, 0);
+      }
       // contorno scuro di 1 pixel: look più pulito e moderno
       if (def.outline !== false) {
         const img = ctx.getImageData(fi * w, 0, w, h), d = img.data;

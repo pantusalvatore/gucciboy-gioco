@@ -15,8 +15,10 @@ GB.UIScene = class UIScene extends Phaser.Scene {
     this.input.addPointer(3);
 
     // --- HUD in alto a sinistra ---
+    // barra fissa in alto: qui stanno contatori, pulsanti, barra del boss e dialoghi
     const panel = this.add.graphics();
-    panel.fillStyle(0x14162e, 0.6).fillRoundedRect(3, 3, 150, 26, 6);
+    panel.fillStyle(0x14162e, 1).fillRect(0, 0, W, GB.CONFIG.BAR);
+    panel.fillStyle(0x3a3f66, 1).fillRect(0, GB.CONFIG.BAR - 1, W, 1);
     this.add.image(14, 16, 'heart').setScale(2);
     this.livesText = GB.text(this, 24, 6, 'x5', { size: 2 });
     this.add.image(76, 16, 'panettone').setScale(1.5);
@@ -157,15 +159,15 @@ GB.UIScene = class UIScene extends Phaser.Scene {
     const boss = game.boss;
     if (boss && boss.active2) {
       const total = GB.CONFIG.BOSS.hpPerPhase * GB.CONFIG.BOSS.phases;
-      // stessa zona dei dialoghi: tra i contatori e i pulsanti (sotto i contatori se lo schermo è stretto)
-      const narrow = this.W - 228 < 220;
-      const zx0 = narrow ? 140 : 158, zx1 = narrow ? this.W - 6 : this.W - 70, ty = narrow ? 32 : 4;
-      const w = Math.min(200, zx1 - zx0 - 10), x = (zx0 + zx1) / 2 - w / 2;
-      this.bossName.setPosition((zx0 + zx1) / 2, ty);
-      this.bossName.setText(GB.txt(GB.CHARACTERS.boss.name + ' ' + (boss.phase + 1) + '/' + GB.CONFIG.BOSS.phases));
-      this.bossG.fillStyle(0x14162e, 0.8).fillRect(x - 2, ty + 12, w + 4, 8);
-      this.bossG.fillStyle(0xd12a2a, 1).fillRect(x, ty + 14, w * (1 - boss.hits / total), 4);
-      for (let i = 1; i < GB.CONFIG.BOSS.phases; i++) this.bossG.fillStyle(0xf2f0e6, 1).fillRect(x + (w * i) / GB.CONFIG.BOSS.phases, ty + 12, 1, 8);
+      // nella barra in alto, tra i contatori e i pulsanti
+      const zx0 = 160, zx1 = this.W - 62, cxz = (zx0 + zx1) / 2;
+      const w = Math.min(200, zx1 - zx0 - 8), x = cxz - w / 2;
+      const label = GB.CHARACTERS.boss.name + ' ' + (boss.phase + 1) + '/' + GB.CONFIG.BOSS.phases;
+      this.bossName.setPosition(cxz, 3);
+      this.bossName.setText(GB.txt(label.length * 9 < zx1 - zx0 ? label : 'Boss ' + (boss.phase + 1) + '/' + GB.CONFIG.BOSS.phases));
+      this.bossG.fillStyle(0x000000, 0.6).fillRect(x - 2, 17, w + 4, 8);
+      this.bossG.fillStyle(0xd12a2a, 1).fillRect(x, 19, w * (1 - boss.hits / total), 4);
+      for (let i = 1; i < GB.CONFIG.BOSS.phases; i++) this.bossG.fillStyle(0xf2f0e6, 1).fillRect(x + (w * i) / GB.CONFIG.BOSS.phases, 17, 1, 8);
     } else this.bossName.setText('');
   }
 };
