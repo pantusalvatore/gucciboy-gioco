@@ -49,10 +49,21 @@ GB.BallPickup = class BallPickup extends Phaser.Physics.Arcade.Sprite {
     this.body.setCircle(6, -2, -2);
     this.kind = 'ball';
     this.infinite = infinite;
+    this.spawnY = y;
     this.setDepth(7).setScale(1.25);
-    scene.tweens.add({ targets: this, y: y - 16, duration: 250, ease: 'Back.Out', onComplete: () => {
-      scene.tweens.add({ targets: this, y: y - 20, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    // esce dal muro e rimbalza davanti, così si raccoglie da terra
+    scene.tweens.add({ targets: this, y: y - 18, duration: 220, ease: 'Quad.Out', onComplete: () => {
+      if (!this.body) return;
+      this.body.setAllowGravity(true);
+      this.body.setBounce(0.45).setDragX(40);
+      this.body.setVelocity(infinite ? 0 : 55, -140);
+      this.body.setCollideWorldBounds(false);
     } });
+  }
+  preUpdate(t, dt) {
+    super.preUpdate(t, dt);
+    if (this.body && this.body.allowGravity) this.angle += this.body.velocity.x * 0.1;
+    if (this.y > this.scene.levelBottom + 40) this.destroy();
   }
   collect(player) {
     player.giveBall(this.infinite);

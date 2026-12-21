@@ -132,8 +132,8 @@ GB.UIScene = class UIScene extends Phaser.Scene {
     // Timer dei power-up (barra che si svuota)
     const C = GB.CONFIG.POWER;
     const vals = {
-      ball: P.power.ballInfinite ? { r: 1, label: 'INFINITE' } : P.power.ball > 0 ? { r: P.power.ball / C.ballMs, label: Math.ceil(P.power.ball / 1000) + 's' + (P.isGiant ? ' (pausa)' : '') } : null,
-      giant: P.power.giant > 0 ? { r: P.power.giant / C.giantMs, label: Math.ceil(P.power.giant / 1000) + 's' } : null,
+      ball: P.power.ballInfinite ? { r: 1, label: 'PALLE INFINITE' } : P.power.ball > 0 ? { r: P.power.ball / C.ballMs, label: 'PALLA ' + Math.ceil(P.power.ball / 1000) + 's' + (P.isGiant ? ' (pausa)' : '') } : null,
+      giant: P.power.giant > 0 ? { r: P.power.giant / C.giantMs, label: 'GIGANTE ' + Math.ceil(P.power.giant / 1000) + 's' } : null,
       undies: P.power.undies > 0 ? { r: P.power.undies / C.undiesMs, label: 'MUTANDE ' + Math.ceil(P.power.undies / 1000) + 's' } : null,
     };
     let row = 0;

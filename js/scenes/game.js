@@ -108,6 +108,8 @@ GB.GameScene = class GameScene extends Phaser.Scene {
       this.physics.add.collider(this.enemies, g);
       this.physics.add.collider(this.balls, g);
     });
+    // la palla raccoglibile attraversa i mattoni da cui esce e si ferma a terra
+    this.physics.add.collider(this.pickups, this.layer, null, (k) => k.y > k.spawnY + 24);
     this.physics.add.overlap(P, this.enemies, (p, e) => this.onPlayerEnemy(p, e));
     this.physics.add.overlap(this.balls, this.enemies, (b, e) => { if (e.alive) { e.kill(b.x); b.pop(); } });
     this.physics.add.overlap(P, this.coins, (p, c) => this.collectCoin(c));
