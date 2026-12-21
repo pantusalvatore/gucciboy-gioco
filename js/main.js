@@ -56,6 +56,11 @@ GB.button = function (scene, x, y, label, onClick, opts) {
     if (g && GB.game.scene.isActive('Game')) g.pauseGame();
   };
   window.addEventListener('resize', autoPause);
+
+  // App installabile e gioco senza internet (serve https o localhost)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
   document.addEventListener('visibilitychange', autoPause);
 
   // misure logiche dello schermo (quelle usate da tutte le scene)

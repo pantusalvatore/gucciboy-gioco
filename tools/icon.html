@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Icona di Gucciboy</title>
+<!-- Disegna l'icona dell'app (512x512) con gli stessi sprite del gioco.
+     Per rigenerare le icone vedi README.md, sezione "App da installare". -->
+<style>html, body { margin: 0; background: #101228; overflow: hidden; } canvas { display: block; }</style>
+<script src="../js/vendor/phaser.min.js"></script>
+<script src="../js/config/game.js"></script>
+<script src="../js/gfx/sprites.js"></script>
+<script src="../js/gfx/hd.js"></script>
+</head>
+<body>
+<canvas id="c" width="512" height="512"></canvas>
+<script>
+  // Gucciboy a mezzo busto su un cielo natalizio. Tutto il soggetto sta nel cerchio
+  // centrale (80%), così l'icona va bene anche quando il telefono la ritaglia tonda.
+  const S = 512, cv = document.getElementById('c'), c = cv.getContext('2d');
+  const g = c.createRadialGradient(S * 0.5, S * 0.42, S * 0.05, S * 0.5, S * 0.5, S * 0.75);
+  g.addColorStop(0, '#2f4f8a'); g.addColorStop(1, '#101228');
+  c.fillStyle = g; c.fillRect(0, 0, S, S);
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  c.fillStyle = 'rgba(255,255,255,0.8)';
+  for (let i = 0; i < 40; i++) { c.beginPath(); c.arc(rnd() * S, rnd() * S * 0.7, S * (0.004 + rnd() * 0.008), 0, 7); c.fill(); }
+  const halo = c.createRadialGradient(S * 0.5, S * 0.46, S * 0.05, S * 0.5, S * 0.46, S * 0.4);
+  halo.addColorStop(0, 'rgba(255,214,102,0.75)'); halo.addColorStop(0.6, 'rgba(245,170,60,0.35)'); halo.addColorStop(1, 'rgba(245,170,60,0)');
+  c.fillStyle = halo; c.fillRect(0, 0, S, S);
+  const sc = S / 17 * 0.8;
+  c.save(); c.translate(S / 2 - 7.6 * sc, S * 0.13); c.scale(sc, sc);
+  GB.HD.player.draw(GB.hdPainter(c), 3, 16, 24); // posa del salto: braccia al cielo
+  c.restore();
+</script>
+</body>
+</html>

@@ -7,6 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#14162e">
+  <meta name="apple-mobile-web-app-title" content="Gucciboy">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <title>Le avventure di Gucciboy: il pranzo della vigilia</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -21,8 +25,8 @@
   </div>
   <noscript>Serve JavaScript per giocare.</noscript>
 
-  <!-- Phaser 3 da CDN. Per giocare offline: scarica phaser.min.js in js/lib/ e cambia questo src. -->
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <!-- Phaser 3.80.1, copiato nella cartella: il gioco funziona anche senza internet. -->
+  <script src="js/vendor/phaser.min.js"></script>
 
   <!-- Configurazione modificabile -->
   <script src="js/config/game.js"></script>

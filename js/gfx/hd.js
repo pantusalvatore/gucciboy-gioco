@@ -20,6 +20,7 @@ window.GB = window.GB || {};
     return 'rgb(' + c.map((v) => Math.round(v)).join(',') + ')';
   }
   GB.mixColor = mix;
+  GB.hdPainter = (ctx) => painter(ctx); // usato anche per disegnare l'icona dell'app
 
   // ---------- pennello: forme con luce, ombra e contorno ----------
   function painter(ctx) {

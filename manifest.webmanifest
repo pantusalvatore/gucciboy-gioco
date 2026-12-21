@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Le avventure di Gucciboy: il pranzo della vigilia",
+  "short_name": "Gucciboy",
+  "description": "Platform natalizio: Gucciboy, con la gamba rotta, salva Beppe Ribes da Lil Gioielliere.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#14162e",
+  "theme_color": "#14162e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
