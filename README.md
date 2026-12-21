@@ -44,7 +44,7 @@ e apri http://localhost:8000.
 
 ## Test
 ```bash
-node --test tests/
+node --test tests/*.test.js
 ```
 I test controllano che gli sprite siano ben formati e che ogni livello sia completabile: buche saltabili o coperte da piattaforme, gradini non troppo alti, partenza, checkpoint e traguardo appoggiati a terra.
 
